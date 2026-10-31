@@ -212,7 +212,7 @@
     <div class="bottom-cta-sub">Get Chitzy, share your link, and see what people really think of you.</div>
     <div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
       <a href="https://play.google.com/store/apps/details?id=com.chitzy.app" class="bottom-cta-btn">Get it on Google Play</a>
-      <a href="#" class="bottom-cta-btn">Download on App Store</a>
+      <a href="https://apps.apple.com/app/id6762053910" class="bottom-cta-btn">Download on App Store</a>
     </div>
   </div>
 
@@ -236,7 +236,7 @@
       <div class="bottom-cta-sub">Get Chitzy and share your own link with friends.</div>
       <div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
       <a href="https://play.google.com/store/apps/details?id=com.chitzy.app" class="bottom-cta-btn">Get it on Google Play</a>
-      <a href="#" class="bottom-cta-btn">Download on App Store</a>
+      <a href="https://apps.apple.com/app/id6762053910" class="bottom-cta-btn">Download on App Store</a>
     </div>
     </div>
   </div>
@@ -389,10 +389,8 @@ function showSendError(msg) {
 }
 
 // Platform-aware app links — never send iPhone users to Google Play.
-// iOS app isn't on the App Store yet, so on iOS these links are inert ('#').
-// When iOS launches, set APP_STORE_URL to the real App Store URL.
 (function () {
-  const APP_STORE_URL = '#';
+  const APP_STORE_URL = 'https://apps.apple.com/app/id6762053910';
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
                 (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS
   if (isIOS) {
