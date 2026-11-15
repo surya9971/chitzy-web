@@ -61,10 +61,10 @@
     /* Recipient card */
     .rcpt-card{display:flex;align-items:center;gap:15px;background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:28px;backdrop-filter:blur(18px);box-shadow:0 10px 36px rgba(0,0,0,0.35);}
     .rcpt-av{width:54px;height:54px;border-radius:27px;background:radial-gradient(circle at 30% 25%,rgba(94,234,212,0.3),var(--tealDim));border:2px solid var(--teal);display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:800;color:var(--tealLight);flex-shrink:0;box-shadow:0 0 22px rgba(13,148,136,0.45);}
-    .rcpt-info{flex:1;}
+    .rcpt-info{flex:1;min-width:0;}
     .rcpt-lbl{font-size:11px;color:var(--textMuted);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:3px;font-weight:600;}
-    .rcpt-name{font-size:20px;font-weight:800;letter-spacing:-0.3px;}
-    .anon-chip{font-size:11px;color:var(--tealLight);background:var(--tealDim);border:1px solid rgba(13,148,136,0.25);padding:6px 11px;border-radius:20px;font-weight:600;flex-shrink:0;}
+    .rcpt-name{font-size:20px;font-weight:800;letter-spacing:-0.3px;overflow-wrap:anywhere;}
+    .anon-chip{display:inline-block;margin-top:8px;font-size:11px;color:var(--tealLight);background:var(--tealDim);border:1px solid rgba(13,148,136,0.25);padding:5px 11px;border-radius:20px;font-weight:600;white-space:nowrap;}
 
     /* Drop context banner */
     .drop-ctx{display:none;background:rgba(249,115,22,0.08);border:1.5px solid rgba(249,115,22,0.25);border-radius:var(--r);padding:14px 16px;margin-bottom:20px;backdrop-filter:blur(10px);}
@@ -96,7 +96,7 @@
     .no-templates{text-align:center;padding:34px 20px;color:var(--textMuted);font-size:14px;line-height:1.6;background:var(--glass);border-radius:var(--r);border:1px solid var(--border);backdrop-filter:blur(14px);}
 
     /* App download CTA */
-    .app-cta-banner{display:flex;align-items:center;gap:14px;background:var(--surfaceHi);border:1.5px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-top:20px;}
+    .app-cta-banner{display:flex;align-items:center;gap:14px;background:var(--surfaceHi);border:1.5px solid rgba(13,148,136,0.35);border-radius:var(--r);padding:16px 18px;margin-bottom:28px;}
     .app-cta-icon{font-size:28px;flex-shrink:0;}
     .app-cta-body{flex:1;}
     .app-cta-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px;}
@@ -118,6 +118,7 @@
     .success-sub{color:var(--textSec);font-size:15px;line-height:1.6;margin-bottom:20px;max-width:300px;}
     .success-name{color:var(--tealLight);font-weight:800;}
     .success-anon{font-size:13px;color:var(--textMuted);background:var(--glass);border:1px solid var(--border);border-radius:12px;padding:12px 18px;margin-bottom:32px;backdrop-filter:blur(12px);}
+    .store-note{display:none;font-size:13px;color:var(--tealLight);margin:-16px 0 28px;}
     .another-btn{background:var(--tealDim);color:var(--tealLight);border:1.5px solid rgba(13,148,136,0.3);border-radius:var(--r);padding:15px 32px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:32px;transition:background .2s,transform .12s;}
     .another-btn:hover{background:rgba(13,148,136,0.22);transform:translateY(-1px);}
     .another-btn:active{transform:scale(.97);}
@@ -170,8 +171,8 @@
     <div class="rcpt-info">
       <div class="rcpt-lbl">Sending to</div>
       <div class="rcpt-name" id="rcpt-name">@...</div>
+      <span class="anon-chip">🔒 Anonymous</span>
     </div>
-    <span class="anon-chip">🔒 Anonymous</span>
   </div>
 
   <div class="drop-ctx" id="drop-ctx">
@@ -179,24 +180,24 @@
     <div class="drop-ctx-text" id="drop-ctx-text"></div>
   </div>
 
+  <!-- Download CTA: custom messages are app-only -->
+  <div class="app-cta-banner">
+    <div class="app-cta-icon">✍️</div>
+    <div class="app-cta-body">
+      <div class="app-cta-title">Send custom messages</div>
+      <div class="app-cta-sub">Write anything you want in the Chitzy app.</div>
+    </div>
+    <a href="https://play.google.com/store/apps/details?id=com.chitzy.app" class="app-cta-link">Get app</a>
+  </div>
+
   <p class="sec-head">Pick a message to send</p>
   <p class="sec-sub">Tap one to select, then hit Send.</p>
-  <p class="refresh-note">🔄 Refreshes every 5 days · <a href="https://chitzy.in">Download app</a> for daily picks &amp; to write your own</p>
+  <p class="refresh-note">🔄 Refreshes every 5 days · <a href="https://play.google.com/store/apps/details?id=com.chitzy.app" class="store-link">Download app</a> for daily picks &amp; to write your own</p>
 
   <div class="tpl-list" id="tpl-list">
     <div class="spinner-wrap" style="min-height:200px">
       <div class="spinner"></div>
     </div>
-  </div>
-
-  <!-- "Want personal?" CTA -->
-  <div class="app-cta-banner">
-    <div class="app-cta-icon">✍️</div>
-    <div class="app-cta-body">
-      <div class="app-cta-title">Want to write your own message?</div>
-      <div class="app-cta-sub">Download Chitzy to send something personal — your words, your way.</div>
-    </div>
-    <a href="https://play.google.com/store/apps/details?id=com.chitzy.app" class="app-cta-link">Get app</a>
   </div>
 
   <!-- Cloudflare Turnstile bot check. REPLACE data-sitekey with your real site key.
@@ -230,6 +231,7 @@
     <h2 class="success-title">Sent! 🎉</h2>
     <p class="success-sub">Your anonymous message was delivered to<br><span class="success-name" id="success-name">@...</span></p>
     <p class="success-anon">🔒 They will never know it was you</p>
+    <p class="store-note" id="store-note"></p>
     <button class="another-btn" id="another-btn">Send another →</button>
     <div class="bottom-cta">
       <div class="bottom-cta-title">Want to receive messages like this?</div>
@@ -358,6 +360,7 @@ $('send-btn').addEventListener('click', async () => {
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.error || 'Send failed');
     show('s-success');
+    openStoreAfterSend();
   } catch (e) {
     showSendError(e.message || 'Something went wrong. Please try again.');
     $('send-btn').disabled    = false;
@@ -389,14 +392,25 @@ function showSendError(msg) {
 }
 
 // Platform-aware app links — never send iPhone users to Google Play.
-(function () {
-  const APP_STORE_URL = 'https://apps.apple.com/app/id6762053910';
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
-                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS
-  if (isIOS) {
-    document.querySelectorAll('.get-app, .app-cta-link').forEach(a => { a.href = APP_STORE_URL; });
-  }
-})();
+const APP_STORE_URL = 'https://apps.apple.com/app/id6762053910';
+const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.chitzy.app';
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+               (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS
+const IS_ANDROID = /Android/i.test(navigator.userAgent || '');
+const STORE_URL = IS_IOS ? APP_STORE_URL : PLAY_STORE_URL;
+document.querySelectorAll('.get-app, .app-cta-link, .store-link').forEach(a => { a.href = STORE_URL; });
+
+// After a successful send on a phone, take the sender to their store (once per visit) —
+// they've just seen how it works, so this is when they're most likely to install.
+let storeOpened = false;
+function openStoreAfterSend() {
+  if (storeOpened || !(IS_IOS || IS_ANDROID)) return;
+  storeOpened = true;
+  const note = $('store-note');
+  note.textContent = `Opening ${IS_IOS ? 'the App Store' : 'Google Play'} so you can get your own link…`;
+  note.style.display = 'block';
+  setTimeout(() => { window.location.href = STORE_URL; }, 2500);
+}
 
 init();
 </script>
