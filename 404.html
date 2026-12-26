@@ -73,7 +73,8 @@
     } else {
       var username = path;
       var dropParam = new URLSearchParams(window.location.search).get('drop');
-      var webUrl = '/send/?to=' + encodeURIComponent(username) + (dropParam ? '&drop=' + encodeURIComponent(dropParam) : '');
+      var typeParam = new URLSearchParams(window.location.search).get('type'); // question of the day, e.g. q12
+      var webUrl = '/send/?to=' + encodeURIComponent(username) + (dropParam ? '&drop=' + encodeURIComponent(dropParam) : '') + (typeParam ? '&type=' + encodeURIComponent(typeParam) : '');
       var appUrl = 'chitzy://' + username + (dropParam ? '?drop=' + encodeURIComponent(dropParam) : '');
 
       document.getElementById('avatar').textContent = username.charAt(0).toUpperCase();

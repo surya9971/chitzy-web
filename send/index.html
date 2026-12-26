@@ -143,6 +143,44 @@
     .footer a{font-size:12px;color:var(--textMuted);text-decoration:none;transition:color .2s;}
     .footer a:hover{color:var(--tealLight);}
 
+    /* ── Question of the day: the link carries ?type=q12 ── */
+    @font-face{font-family:Lilita;src:url(/send/ask/LilitaOne-Regular.ttf);font-display:swap;}
+    .ask-card{display:none;}
+    body.ask{--bg:#2f1a78;--surface:#3b2391;--surfaceHi:#4a30a3;--teal:#ffd23f;--tealDim:rgba(255,210,63,.16);--tealLight:#ffd23f;--border:rgba(255,255,255,.16);--text:#fff;--textSec:#e4dbff;--textMuted:#d3c6fa;--glass:#4a30a3;--r:24px;}
+    body.ask .orb,body.ask::before,body.ask .rcpt-card,body.ask .app-cta-banner,body.ask .refresh-note,body.ask #pick-sub{display:none!important;}
+    body.ask .topbar{background:#2f1a78;border-bottom:0;}
+    body.ask .logo{font-family:Lilita,sans-serif;font-weight:400;font-size:27px;letter-spacing:0;background:none;-webkit-text-fill-color:#fff;filter:none;}
+    body.ask .get-app{border-color:transparent;}
+    body.ask .wrap{padding-top:10px;}
+    body.ask .ask-card{display:flex;align-items:center;gap:12px;border-radius:30px;padding:20px 16px 20px 22px;margin-bottom:26px;}
+    .ask-who{font-size:15px;font-weight:600;color:#fff;overflow-wrap:anywhere;}
+    .ask-text{font-family:Lilita,sans-serif;font-weight:400;font-size:33px;line-height:1.16;color:#fff;margin-top:6px;overflow-wrap:anywhere;}
+    .ask-face{width:104px;height:104px;flex-shrink:0;}
+    .ask-card.long{position:relative;}
+    .ask-card.long .ask-text{font-size:27px;}
+    .ask-card.long .ask-who{padding-right:76px;}
+    .ask-card.long .ask-text{margin-top:30px;}
+    .ask-card.long .ask-face{position:absolute;top:10px;right:16px;width:58px;height:58px;}
+    body.ask .sec-head{font-family:Lilita,sans-serif;font-weight:400;font-size:21px;text-transform:none;letter-spacing:0;color:#fff;margin-bottom:10px;}
+    body.ask .type-box .sec-sub{display:none;}
+    body.ask .type-box textarea{background:#fff;border-color:#fff;color:#1d1233;min-height:96px;}
+    body.ask .type-box textarea:focus{border-color:#ffd23f;box-shadow:0 0 0 3px #ffd23f;}
+    body.ask .type-box textarea::placeholder{color:#6b6080;}
+    body.ask .tpl-card{background:#fff;border-color:#fff;padding:14px 18px;min-height:56px;backdrop-filter:none;}
+    body.ask .tpl-card.sel{background:#ffd23f;border-color:#ffd23f;box-shadow:0 5px 0 #b9820a;}
+    body.ask .tpl-accent{display:none;}
+    body.ask .tpl-text{color:#1d1233;font-size:16px;font-weight:600;}
+    body.ask .tpl-check{background:#1d1233;color:#ffd23f;box-shadow:none!important;}
+    body.ask .send-btn,body.ask .bottom-cta-btn{font-family:Lilita,sans-serif;font-weight:400;background:#ffd23f;color:#1d1233;box-shadow:0 6px 0 #b9820a;filter:none;}
+    body.ask .send-btn{font-size:22px;}
+    body.ask .send-btn:disabled{opacity:.45;box-shadow:none;}
+    body.ask .bottom-cta-btn{font-size:17px;box-shadow:0 5px 0 #b9820a;margin-bottom:5px;}
+    body.ask .bottom-cta-title{font-family:Lilita,sans-serif;font-weight:400;font-size:21px;}
+    body.ask .success-title{font-family:Lilita,sans-serif;font-weight:400;font-size:36px;}
+    body.ask .success-icon{box-shadow:none;animation:none;}
+    body.ask .spinner{filter:none;}
+    body.ask #send-error{color:#ffc2cf!important;font-size:15px!important;}
+
     @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
   </style>
 </head>
@@ -174,6 +212,14 @@
 <!-- Send form -->
 <div id="s-send" class="state wrap">
 
+  <div class="ask-card" id="ask-card">
+    <div style="flex:1;min-width:0">
+      <div class="ask-who" id="ask-who"></div>
+      <h1 class="ask-text" id="ask-text"></h1>
+    </div>
+    <img class="ask-face" id="ask-face" alt="" width="104" height="104" />
+  </div>
+
   <div class="rcpt-card">
     <div class="rcpt-av" id="rcpt-av">?</div>
     <div class="rcpt-info">
@@ -190,7 +236,7 @@
 
   <!-- Typed message: shown only when the server says this person accepts them -->
   <div class="type-box" id="type-box">
-    <p class="sec-head"><label for="type-text">Write your message</label></p>
+    <p class="sec-head"><label for="type-text" id="type-label">Write your message</label></p>
     <p class="sec-sub">Say what you've always wanted to say.</p>
     <textarea id="type-text" maxlength="200" placeholder="Type here in any language…"></textarea>
     <div class="type-foot"><span>Checked before it's sent. No links or numbers.</span><span id="type-count">0/200</span></div>
@@ -207,7 +253,7 @@
   </div>
 
   <p class="sec-head" id="pick-head">Pick a message to send</p>
-  <p class="sec-sub">Tap one to select, then hit Send.</p>
+  <p class="sec-sub" id="pick-sub">Tap one to select, then hit Send.</p>
   <p class="refresh-note" id="refresh-note">🔄 Refreshes every 5 days · <a href="https://play.google.com/store/apps/details?id=com.chitzy.app" class="store-link">Download app</a> for daily picks &amp; to write your own</p>
 
   <div class="tpl-list" id="tpl-list">
@@ -225,7 +271,7 @@
   <p id="send-error" style="display:none;color:#F87171;font-size:13px;text-align:center;margin-top:8px;"></p>
 
   <div class="bottom-cta">
-    <div class="bottom-cta-title">Want to receive anonymous messages too?</div>
+    <div class="bottom-cta-title" id="cta-title">Want to receive anonymous messages too?</div>
     <div class="bottom-cta-sub">Get Chitzy, share your link, and see what people really think of you.</div>
     <div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
       <a href="https://play.google.com/store/apps/details?id=com.chitzy.app" class="bottom-cta-btn">Get it on Google Play</a>
@@ -269,7 +315,8 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 
 let recipientId      = null;
 let recipientName    = '';
-let selectedTemplate = null; // { id, type: 'quick' | 'trending' }
+let selectedTemplate = null; // { id, type: 'quick' | 'trending' } or { answer, type: 'answer' }
+let question         = null; // question of the day, { id, text, face, answers }
 let dropId           = null; // set when arriving from a shared drop link (?drop=DROP_ID)
 
 // Random code kept in this browser only. It lets the server limit spam and lets the receiver block a sender.
@@ -298,11 +345,47 @@ function getUsername() {
   return (path && path !== 'send') ? path : null;
 }
 
+// ?type=q12 → 12. It travels in "type" because the chitzy.in link redirect only keeps m and type.
+function getQuestionId() {
+  const m = /^q(\d{1,5})$/.exec(new URLSearchParams(location.search).get('type') || '');
+  return m ? Number(m[1]) : null;
+}
+
+const ASK_COLORS = { Crush:'#c22f60', Funny:'#946200', Compliment:'#2f7a12', Friendship:'#1668a0', Motivation:'#b0470b', Appreciation:'#6a41c4', Other:'#0b716b' };
+
+// Any problem here leaves the normal page.
+async function loadQuestion() {
+  const id = getQuestionId();
+  if (id === null) return;
+  const { data } = await db.from('daily_questions').select('id, text, face, answers').eq('id', id).maybeSingle();
+  if (data?.text) question = data;
+}
+
+function showQuestion() {
+  // No answers to tap and no typing: the question could not be answered, so show the normal page
+  if (question && !question.answers?.length && !typingOn) question = null;
+  document.body.classList.toggle('ask', !!question);
+  if (!question) return;
+  const face = ASK_COLORS[question.face] ? question.face : 'Other';
+  document.querySelector('meta[name=theme-color]').content = '#2f1a78';
+  $('ask-card').style.background = ASK_COLORS[face];
+  $('ask-face').src = `/send/ask/${face.toLowerCase()}.png`;
+  $('ask-who').textContent = `${recipientName} asks`;
+  $('ask-text').textContent = question.text;
+  $('ask-card').classList.toggle('long', question.text.length > 24); // small face in the corner, full width for the words
+  $('type-label').textContent = 'Write your answer';
+  $('type-text').placeholder = 'Type your answer…';
+  $('pick-head').textContent = typingOn ? 'Or pick an answer' : 'Pick an answer';
+  $('pick-head').style.display = question.answers?.length ? '' : 'none';
+  $('cta-title').textContent = 'Ask your friends this too';
+}
+
 function getDropId() {
   return new URLSearchParams(location.search).get('drop') || null;
 }
 
 async function init() {
+  if (getQuestionId() !== null) document.body.classList.add('ask'); // right colours from the first moment
   show('s-loading');
   const username = getUsername();
   if (!username) { showErr('No username', 'Add a username to the URL, e.g. chitzy.in/SilentPanda42'); return; }
@@ -322,7 +405,9 @@ async function init() {
 
   // Drop context intentionally not shown on web — in-app only feature.
 
-  await Promise.all([loadTemplates(), loadTyping()]);
+  await Promise.all([loadQuestion().catch(() => {}), loadTyping()]);
+  showQuestion();
+  if (question) listAnswers(); else await loadTemplates();
   show('s-send');
 }
 
@@ -370,26 +455,37 @@ async function loadTemplates() {
     return;
   }
 
-  qmData.forEach(t => {
-    const card = document.createElement('div');
-    card.className = 'tpl-card';
-    card.innerHTML = `
-      <div class="tpl-accent" style="background:var(--teal)"></div>
-      <div class="tpl-body">
-        <div class="tpl-text">${esc(t.text)}</div>
-      </div>
-      <div class="tpl-check">✓</div>`;
-    card.addEventListener('click', () => {
-      document.querySelectorAll('.tpl-card').forEach(c => c.classList.remove('sel'));
-      card.classList.add('sel');
-      clearTyped();
-      selectedTemplate = { id: t.id, type: 'quick' };
-      $('send-btn').disabled = false;
-      const errEl = $('send-error'); if (errEl) errEl.style.display = 'none';
-      setTimeout(() => $('send-btn').scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
-    });
-    list.appendChild(card);
-  });
+  qmData.forEach(t => addCard(t.text, { id: t.id, type: 'quick' }));
+}
+
+function listAnswers() {
+  $('tpl-list').innerHTML = '';
+  (question.answers || []).forEach(a => addCard(a, { answer: a, type: 'answer' }));
+}
+
+function addCard(text, pick) {
+  const card = document.createElement('div');
+  card.className = 'tpl-card';
+  card.tabIndex = 0;
+  card.setAttribute('role', 'button');
+  card.innerHTML = `
+    <div class="tpl-accent" style="background:var(--teal)"></div>
+    <div class="tpl-body">
+      <div class="tpl-text">${esc(text)}</div>
+    </div>
+    <div class="tpl-check">✓</div>`;
+  const choose = () => {
+    clearPick();
+    card.classList.add('sel');
+    clearTyped();
+    selectedTemplate = pick;
+    $('send-btn').disabled = false;
+    $('send-error').style.display = 'none';
+    setTimeout(() => $('send-btn').scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+  };
+  card.addEventListener('click', choose);
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } });
+  $('tpl-list').appendChild(card);
 }
 
 $('send-btn').addEventListener('click', async () => {
@@ -409,9 +505,11 @@ $('send-btn').addEventListener('click', async () => {
 
   try {
     const payload = text ? { recipientId, text, turnstileToken }
+      : selectedTemplate.type === 'answer' ? { recipientId, answer: selectedTemplate.answer, turnstileToken }
       : selectedTemplate.type === 'quick' ? { recipientId, quickMessageId: selectedTemplate.id, turnstileToken }
       : { recipientId, templateId: selectedTemplate.id, turnstileToken };
     payload.browserId = browserId;
+    if (question) payload.questionId = question.id;
     if (dropId) payload.dropId = dropId;
 
     const resp = await fetch(`${EDGE_BASE}/send-message-web`, {
