@@ -151,7 +151,7 @@
   <div class="type-box" id="type-box">
     <p class="sec-head"><label for="type-text" id="type-label">Write your message</label></p>
     <textarea id="type-text" maxlength="200" placeholder="Type here in any language…"></textarea>
-    <div class="type-foot"><span>Checked before it's sent. No links or numbers.</span><span id="type-count">0/200</span></div>
+    <div class="type-foot"><span id="type-hint">Checked before it's sent. No links or numbers.</span><span id="type-count">0/200</span></div>
   </div>
 
   <p class="sec-head" id="pick-head">Pick a message to send</p>
@@ -164,8 +164,8 @@
   <!-- Shown when typing isn't available here -->
   <div class="app-cta-banner" id="app-cta">
     <div class="app-cta-body">
-      <div class="app-cta-title">Want to write your own?</div>
-      <div class="app-cta-sub">Send any message from the Chitzy app.</div>
+      <div class="app-cta-title" id="app-cta-title">Want to write your own?</div>
+      <div class="app-cta-sub" id="app-cta-sub">Send any message from the Chitzy app.</div>
     </div>
     <a href="https://play.google.com/store/apps/details?id=com.chitzy.app" class="app-cta-link">Get app</a>
   </div>
@@ -202,15 +202,16 @@
     <p class="success-sub">Your anonymous message was delivered to<br><span class="success-name" id="success-name">@...</span></p>
     <p class="success-anon">🔒 They will never know it was you</p>
     <p class="store-note" id="store-note"></p>
-    <button class="another-btn" id="another-btn">Send another →</button>
-    <div class="bottom-cta">
-      <div class="bottom-cta-title">Want to receive messages like this?</div>
-      <div class="bottom-cta-sub">Get Chitzy and share your own link with friends.</div>
-      <div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
+    <div class="bottom-cta" style="margin:0 0 26px">
+      <div class="bottom-cta-title">Now see what people would say about you</div>
+      <div class="bottom-cta-sub" id="link-sub">Get your own link, post it, and wait for the secrets.</div>
+      <a class="send-btn" id="get-link" style="margin:0;text-decoration:none">Get my link</a>
+      <div id="both-stores" style="display:none;flex-direction:column;gap:10px;align-items:center;">
       <a href="https://play.google.com/store/apps/details?id=com.chitzy.app" class="bottom-cta-btn">Get it on Google Play</a>
       <a href="https://apps.apple.com/app/id6762053910" class="bottom-cta-btn">Download on App Store</a>
+      </div>
     </div>
-    </div>
+    <button class="another-btn" id="another-btn">Send another →</button>
   </div>
 </div>
 
@@ -237,8 +238,10 @@ const browserId = (() => {
     return v;
   } catch { return fresh(); }
 })();
-let typingOn = false;
-const typed = () => typingOn ? $('type-text').value.trim() : '';
+let typingOn = false; // this person accepts typed messages
+let typedLeft = 2;    // how many this browser can still type to them today (the server decides)
+const canType = () => typingOn && typedLeft > 0;
+const typed = () => canType() ? $('type-text').value.trim() : '';
 
 const $ = id => document.getElementById(id);
 const states = ['s-loading','s-error','s-send','s-success'];
@@ -271,7 +274,7 @@ async function loadQuestion() {
 
 function showCard() {
   // No answers to tap and no typing: the question could not be answered, so show the everyday page
-  if (question && !question.answers?.length && !typingOn) question = null;
+  if (question && !question.answers?.length && !canType()) question = null;
   const card = question || { text: 'Tell me what you really think of me', face: 'Other' }; // same line as My Link in the app
   const face = ASK_COLORS[card.face] ? card.face : 'Other';
   $('ask-card').style.background = ASK_COLORS[face];
@@ -280,10 +283,8 @@ function showCard() {
   $('ask-text').textContent = card.text;
   $('ask-card').classList.toggle('long', card.text.length > 24); // small face in the corner, full width for the words
   if (!question) return;
-  $('app-cta').style.display = 'none';
   $('type-label').textContent = 'Write your answer';
   $('type-text').placeholder = 'Type your answer…';
-  $('pick-head').textContent = typingOn ? 'Or pick an answer' : 'Pick an answer';
   $('pick-head').style.display = question.answers?.length ? '' : 'none';
   $('cta-title').textContent = 'Ask your friends this too';
 }
@@ -312,6 +313,7 @@ async function init() {
 
   await Promise.all([loadQuestion().catch(() => {}), loadTyping()]);
   showCard();
+  showTyping();
   if (question) listAnswers(); else await loadTemplates();
   show('s-send');
 }
@@ -321,14 +323,27 @@ async function loadTyping() {
   try {
     const r = await fetch(`${EDGE_BASE}/send-message-web`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'info', recipientId }), signal: AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined,
+      body: JSON.stringify({ action: 'info', recipientId, browserId }), signal: AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined,
     });
-    typingOn = r.ok && (await r.json()).typing === true;
+    const info = r.ok ? await r.json() : {};
+    typingOn = info.typing === true;
+    if (Number.isInteger(info.left)) typedLeft = info.left;
   } catch { typingOn = false; }
-  if (!typingOn) return;
-  $('type-box').classList.add('on');
-  $('app-cta').style.display = 'none';
-  $('pick-head').textContent = 'Or pick a message';
+}
+
+// The typing box, or the reason to get the app. Runs again after every typed message.
+function showTyping() {
+  const can = canType(), spent = typingOn && !can;
+  $('type-box').classList.toggle('on', can);
+  $('type-hint').textContent = typedLeft === 1 ? "Your last one for today. No links or numbers." : "Checked before it's sent. No links or numbers.";
+  $('app-cta').style.display = spent || (!can && !question) ? '' : 'none';
+  if (spent) {
+    $('app-cta-title').textContent = 'Want to say more?';
+    $('app-cta-sub').textContent = `You've typed all you can to @${recipientName} today. Keep going in the app.`;
+  }
+  const what = question ? 'an answer' : 'a message';
+  $('pick-head').textContent = can ? `Or pick ${what}` : question ? 'Pick an answer' : 'Pick a message to send';
+  $('another-btn').textContent = can && typedLeft === 1 ? 'Say one more thing →' : 'Send another →';
 }
 
 $('type-text').addEventListener('input', () => {
@@ -420,13 +435,14 @@ $('send-btn').addEventListener('click', async () => {
       body: JSON.stringify(payload),
     });
     const data = await resp.json();
+    if (Number.isInteger(data.left)) { typedLeft = data.left; showTyping(); }
     if (!resp.ok) throw new Error(data.error || 'Send failed');
     clearTyped();
     show('s-success');
     openStoreAfterSend();
   } catch (e) {
     showSendError(e.message || 'Something went wrong. Please try again.');
-    $('send-btn').disabled    = false;
+    $('send-btn').disabled    = !typed() && !selectedTemplate;
     $('send-btn').textContent = 'Send Anonymously →';
     if (window.turnstile) turnstile.reset(); // token is single-use — issue a fresh one
   } finally { $('type-text').disabled = false; }
@@ -461,13 +477,15 @@ const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS
 const IS_ANDROID = /Android/i.test(navigator.userAgent || '');
 const STORE_URL = IS_IOS ? APP_STORE_URL : PLAY_STORE_URL;
-document.querySelectorAll('.get-app, .app-cta-link').forEach(a => { a.href = STORE_URL; });
+document.querySelectorAll('.get-app, .app-cta-link, #get-link').forEach(a => { a.href = STORE_URL; });
+if (!IS_IOS && !IS_ANDROID) { $('get-link').style.display = 'none'; $('both-stores').style.display = 'flex'; } // on a computer, offer both
 
 // After a successful send on a phone, take the sender to their store (once per visit) —
 // they've just seen how it works, so this is when they're most likely to install.
+// Not while they can still type to this person: it would take their second message away.
 let storeOpened = false;
 function openStoreAfterSend() {
-  if (storeOpened || !(IS_IOS || IS_ANDROID)) return;
+  if (storeOpened || canType() || !(IS_IOS || IS_ANDROID)) return;
   storeOpened = true;
   const note = $('store-note');
   note.textContent = `Opening ${IS_IOS ? 'the App Store' : 'Google Play'} so you can get your own link…`;
