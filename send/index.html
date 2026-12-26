@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <script>
-    // chitzy.in/name?type=b<id> is a "Beat me or spill" challenge: it has its own page
-    if (/^b[0-9a-f]{10}$/.test(new URLSearchParams(location.search).get('type') || '')) location.replace('/send/beat/' + location.search);
+    // A link's code is in m (the Cloudflare Worker drops it from type): q12 = question of the day,
+    // b<10 hex> = a "Beat me or spill" challenge, which has its own page
+    const linkCode = ['m', 'type'].map(k => new URLSearchParams(location.search).get(k) || '').find(v => /^(q\d{1,5}|b[0-9a-f]{10})$/.test(v)) || '';
+    if (linkCode[0] === 'b') location.replace('/send/beat/' + location.search);
   </script>
   <title>Send anonymously — Chitzy</title>
   <meta property="og:title"       content="Send an anonymous message 💬" />
@@ -260,9 +262,9 @@ function getUsername() {
   return (path && path !== 'send') ? path : null;
 }
 
-// ?type=q12 → 12. It travels in "type" because the chitzy.in link redirect only keeps m and type.
+// ?m=q12 → 12
 function getQuestionId() {
-  const m = /^q(\d{1,5})$/.exec(new URLSearchParams(location.search).get('type') || '');
+  const m = /^q(\d{1,5})$/.exec(linkCode);
   return m ? Number(m[1]) : null;
 }
 

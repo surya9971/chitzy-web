@@ -67,7 +67,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 
-const q = new URLSearchParams(location.search), to = q.get('to') || '', id = (/^b([0-9a-f]{10})$/.exec(q.get('type') || '') || [])[1];
+const q = new URLSearchParams(location.search), to = q.get('to') || '', id = ['m', 'type'].map(k => (/^b([0-9a-f]{10})$/.exec(q.get(k) || '') || [])[1]).find(Boolean);
 const everyday = () => location.replace(to ? '/send/?to=' + encodeURIComponent(to) : '/');
 
 // Same code as the send page: one browser is one person for limits, blocks and the one chance.
