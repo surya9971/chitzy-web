@@ -8,185 +8,112 @@
   <meta property="og:description" content="Say what you've always wanted to — anonymously. They'll never know it was you." />
   <meta property="og:type"        content="website" />
   <meta name="twitter:card"       content="summary" />
-  <meta name="theme-color"        content="#070C0B" />
+  <meta name="theme-color"        content="#2f1a78" />
+  <link rel="preload" href="/send/ask/LilitaOne-Regular.ttf" as="font" type="font/ttf" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <style>
-    :root {
-      --bg:#070C0B; --surface:#0F1714; --surfaceHi:#162019;
-      --teal:#0D9488; --tealDim:rgba(13,148,136,0.15); --tealLight:#5EEAD4;
-      --orange:#F97316; --border:rgba(255,255,255,0.08);
-      --text:#F1F5F9; --textSec:#94A3B8; --textMuted:#475569;
-      --glass:rgba(15,23,20,0.6); --r:18px;
-    }
+    @font-face{font-family:Lilita;src:url(/send/ask/LilitaOne-Regular.ttf);font-display:swap;}
+    :root{--bg:#2f1a78;--card:#4a30a3;--ink:#1d1233;--yellow:#ffd23f;--yellowDark:#b9820a;--soft:#e4dbff;}
     *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-    html{scroll-behavior:smooth;}
-    body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,sans-serif;min-height:100dvh;padding-bottom:80px;position:relative;overflow-x:hidden;}
-
-    /* ── Aurora background ── */
-    .orb{position:fixed;border-radius:50%;filter:blur(90px);z-index:0;pointer-events:none;}
-    .orb.a{width:420px;height:420px;background:radial-gradient(circle,#0D9488,transparent 70%);opacity:.4;top:-150px;left:-130px;animation:drift1 20s ease-in-out infinite;}
-    .orb.b{width:380px;height:380px;background:radial-gradient(circle,#F97316,transparent 70%);opacity:.22;bottom:-120px;right:-120px;animation:drift2 24s ease-in-out infinite;}
-    @keyframes drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(50px,40px) scale(1.12)}}
-    @keyframes drift2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-40px,-30px) scale(1.15)}}
-    body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
-      background-image:radial-gradient(rgba(255,255,255,0.035) 1px,transparent 1px);background-size:26px 26px;
-      mask-image:radial-gradient(ellipse 100% 55% at 50% 0%,#000,transparent);}
+    html{scroll-behavior:smooth;background:var(--bg);}
+    body{background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,sans-serif;min-height:100dvh;padding-bottom:60px;overflow-x:hidden;}
+    .logo,.ask-text,.sec-head,.send-btn,.bottom-cta-btn,.bottom-cta-title,.another-btn,.success-title,.err-title,.app-cta-title{font-family:Lilita,sans-serif;font-weight:400;}
+    a:focus-visible,button:focus-visible,.tpl-card:focus-visible{outline:3px solid #fff;outline-offset:3px;}
 
     /* Top bar */
-    .topbar{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(7,12,11,0.75);backdrop-filter:blur(18px);z-index:10;}
-    .logo{font-size:23px;font-weight:900;letter-spacing:-0.6px;text-decoration:none;
-      background:linear-gradient(135deg,#5EEAD4,#0D9488);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 14px rgba(13,148,136,0.4));}
-    .get-app{font-size:12px;font-weight:600;color:var(--tealLight);background:var(--tealDim);border:1px solid rgba(13,148,136,0.3);padding:6px 13px;border-radius:20px;text-decoration:none;white-space:nowrap;backdrop-filter:blur(8px);transition:background .2s;}
-    .get-app:hover{background:rgba(13,148,136,0.25);}
+    .topbar{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;position:sticky;top:0;background:var(--bg);z-index:10;}
+    .logo{font-size:27px;color:#fff;text-decoration:none;}
+    .get-app{font-size:13px;font-weight:600;color:var(--yellow);background:var(--card);padding:8px 15px;border-radius:20px;text-decoration:none;white-space:nowrap;}
 
-    .wrap{max-width:480px;margin:0 auto;padding:30px 20px;position:relative;z-index:1;}
+    .wrap{max-width:480px;margin:0 auto;padding:10px 20px 30px;}
 
     /* States */
     .state{display:none;}
     .state.on{display:block;animation:fadeUp .45s ease;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 
     /* Loading */
     .spinner-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50vh;gap:14px;}
-    .spinner{width:38px;height:38px;border:3px solid var(--border);border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite;filter:drop-shadow(0 0 8px rgba(13,148,136,0.5));}
+    .spinner{width:40px;height:40px;border:4px solid var(--card);border-top-color:var(--yellow);border-radius:50%;animation:spin .8s linear infinite;}
     @keyframes spin{to{transform:rotate(360deg);}}
-    .spin-txt{color:var(--textMuted);font-size:14px;}
+    .spin-txt{color:var(--soft);font-size:15px;}
 
     /* Error */
     .err-wrap{text-align:center;padding:64px 20px;}
-    .err-emoji{font-size:54px;margin-bottom:20px;filter:drop-shadow(0 0 16px rgba(249,115,22,0.3));}
-    .err-title{font-size:23px;font-weight:800;margin-bottom:8px;}
-    .err-sub{color:var(--textSec);font-size:15px;line-height:1.6;}
+    .err-face{width:132px;height:132px;margin-bottom:18px;}
+    .err-title{font-size:30px;margin-bottom:8px;}
+    .err-sub{color:var(--soft);font-size:16px;line-height:1.6;overflow-wrap:anywhere;}
 
-    /* Recipient card */
-    .rcpt-card{display:flex;align-items:center;gap:15px;background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:28px;backdrop-filter:blur(18px);box-shadow:0 10px 36px rgba(0,0,0,0.35);}
-    .rcpt-av{width:54px;height:54px;border-radius:27px;background:radial-gradient(circle at 30% 25%,rgba(94,234,212,0.3),var(--tealDim));border:2px solid var(--teal);display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:800;color:var(--tealLight);flex-shrink:0;box-shadow:0 0 22px rgba(13,148,136,0.45);}
-    .rcpt-info{flex:1;min-width:0;}
-    .rcpt-lbl{font-size:11px;color:var(--textMuted);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:3px;font-weight:600;}
-    .rcpt-name{font-size:20px;font-weight:800;letter-spacing:-0.3px;overflow-wrap:anywhere;}
-    .anon-chip{display:inline-block;margin-top:8px;font-size:11px;color:var(--tealLight);background:var(--tealDim);border:1px solid rgba(13,148,136,0.25);padding:5px 11px;border-radius:20px;font-weight:600;white-space:nowrap;}
+    /* Card at the top: today's question, or the everyday line from My Link. Same as the story picture. */
+    .ask-card{display:flex;align-items:center;gap:12px;border-radius:30px;padding:20px 16px 20px 22px;margin-bottom:26px;}
+    .ask-who{font-size:15px;font-weight:600;overflow-wrap:anywhere;}
+    .ask-text{font-size:33px;line-height:1.16;margin-top:6px;overflow-wrap:anywhere;}
+    .ask-face{width:104px;height:104px;flex-shrink:0;}
+    .ask-card.long{position:relative;}
+    .ask-card.long .ask-text{font-size:27px;margin-top:30px;}
+    .ask-card.long .ask-who{padding-right:76px;}
+    .ask-card.long .ask-face{position:absolute;top:10px;right:16px;width:58px;height:58px;}
 
-    /* Drop context banner */
-    .drop-ctx{display:none;background:rgba(249,115,22,0.08);border:1.5px solid rgba(249,115,22,0.25);border-radius:var(--r);padding:14px 16px;margin-bottom:20px;backdrop-filter:blur(10px);}
-    .drop-ctx.on{display:block;}
-    .drop-ctx-label{font-size:11px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;}
-    .drop-ctx-text{font-size:14px;color:var(--text);line-height:1.5;}
-
-    /* Section heading */
-    .sec-head{font-size:13px;font-weight:700;color:var(--textSec);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:4px;}
-    .sec-sub{font-size:13px;color:var(--textMuted);margin-bottom:14px;}
-    .refresh-note{font-size:12px;color:var(--orange);background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.2);border-radius:20px;display:inline-block;padding:5px 13px;margin-bottom:16px;}
-    .refresh-note a{color:var(--orange);font-weight:600;}
+    .sec-head{font-size:21px;margin-bottom:10px;}
 
     /* Typed message */
     .type-box{display:none;margin-bottom:26px;}
     .type-box.on{display:block;}
-    .type-box textarea{width:100%;min-height:112px;resize:none;background:var(--glass);border:1.5px solid var(--border);border-radius:var(--r);padding:16px;color:var(--text);font:inherit;font-size:16px;line-height:1.5;outline:none;transition:border-color .18s;}
-    .type-box textarea:focus{border-color:var(--teal);box-shadow:0 0 0 1px rgba(13,148,136,0.4);}
-    .type-box textarea::placeholder{color:var(--textMuted);}
-    .type-foot{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--textSec);margin-top:8px;}
+    .type-box textarea{display:block;width:100%;min-height:104px;resize:none;background:#fff;border:0;border-radius:24px;padding:16px 18px;color:var(--ink);font:inherit;font-size:16px;line-height:1.5;outline:none;}
+    .type-box textarea:focus{box-shadow:0 0 0 4px var(--yellow);}
+    .type-box textarea::placeholder{color:#6b6080;}
+    .type-foot{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--soft);margin-top:8px;}
 
-    /* Template cards */
+    /* Messages to pick */
     .tpl-list{display:flex;flex-direction:column;gap:11px;}
-    .tpl-card{background:var(--glass);border:1.5px solid var(--border);border-radius:var(--r);padding:16px 16px 16px 20px;cursor:pointer;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;backdrop-filter:blur(14px);transition:border-color .18s,background .18s,transform .12s,box-shadow .25s;}
-    .tpl-card:hover{border-color:rgba(13,148,136,0.35);transform:translateY(-2px);}
-    .tpl-card:active{transform:scale(0.985);}
-    .tpl-card.sel{border-color:var(--teal);background:rgba(13,148,136,0.1);box-shadow:0 0 0 1px rgba(13,148,136,0.4),0 10px 34px rgba(13,148,136,0.18);}
-    .tpl-accent{position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--teal),var(--tealLight))!important;border-radius:2px 0 0 2px;opacity:.7;transition:opacity .18s;}
-    .tpl-card.sel .tpl-accent{opacity:1;}
-    .tpl-body{flex:1;}
-    .tpl-text{font-size:14px;color:var(--text);line-height:1.55;margin-bottom:0;}
-    .tpl-cat{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:10px;}
-    .tpl-check{width:27px;height:27px;border-radius:14px;background:linear-gradient(135deg,#0D9488,#5EEAD4);display:flex;align-items:center;justify-content:center;font-size:13px;color:#062;font-weight:900;flex-shrink:0;opacity:0;transform:scale(.6);transition:opacity .18s,transform .18s;}
-    .tpl-card.sel .tpl-check{opacity:1;transform:scale(1);box-shadow:0 0 16px rgba(13,148,136,0.6);}
+    .tpl-card{background:#fff;border-radius:24px;padding:14px 18px;min-height:56px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:transform .12s,background .15s;}
+    .tpl-card:active{transform:scale(.97);}
+    .tpl-card.sel{background:var(--yellow);box-shadow:0 5px 0 var(--yellowDark);}
+    .tpl-text{flex:1;min-width:0;color:var(--ink);font-size:16px;font-weight:600;line-height:1.5;overflow-wrap:anywhere;}
+    .tpl-check{width:27px;height:27px;border-radius:14px;background:var(--ink);color:var(--yellow);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0;opacity:0;transform:scale(.6);transition:opacity .18s,transform .18s;}
+    .tpl-card.sel .tpl-check{opacity:1;transform:scale(1);}
+    .no-templates{text-align:center;padding:34px 20px;color:var(--soft);font-size:15px;line-height:1.6;background:var(--card);border-radius:24px;}
 
-    /* Empty templates */
-    .no-templates{text-align:center;padding:34px 20px;color:var(--textMuted);font-size:14px;line-height:1.6;background:var(--glass);border-radius:var(--r);border:1px solid var(--border);backdrop-filter:blur(14px);}
-
-    /* App download CTA */
-    .app-cta-banner{display:flex;align-items:center;gap:14px;background:var(--surfaceHi);border:1.5px solid rgba(13,148,136,0.35);border-radius:var(--r);padding:16px 18px;margin-bottom:28px;}
-    .app-cta-icon{font-size:28px;flex-shrink:0;}
+    /* Write your own, in the app */
+    .app-cta-banner{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:24px;padding:16px 18px;margin-top:14px;}
     .app-cta-body{flex:1;}
-    .app-cta-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px;}
-    .app-cta-sub{font-size:12px;color:var(--textMuted);line-height:1.4;}
-    .app-cta-link{flex-shrink:0;font-size:12px;font-weight:700;color:var(--tealLight);background:var(--tealDim);border:1px solid rgba(13,148,136,0.3);padding:7px 12px;border-radius:10px;text-decoration:none;white-space:nowrap;}
+    .app-cta-title{font-size:18px;margin-bottom:3px;}
+    .app-cta-sub{font-size:14px;color:var(--soft);line-height:1.4;}
+    .app-cta-link{flex-shrink:0;font-size:14px;font-weight:700;color:var(--ink);background:#fff;padding:12px 16px;border-radius:16px;text-decoration:none;white-space:nowrap;}
 
-    /* Send button */
-    .send-btn{display:flex;align-items:center;justify-content:center;width:100%;background:linear-gradient(135deg,#0D9488,#0a8076);color:#fff;font-size:16px;font-weight:800;letter-spacing:.2px;padding:18px;border-radius:var(--r);border:none;cursor:pointer;margin-top:22px;font-family:inherit;transition:opacity .15s,transform .1s,box-shadow .25s,filter .2s;box-shadow:0 8px 32px rgba(13,148,136,0.4);}
-    .send-btn:disabled{opacity:0.35;cursor:not-allowed;box-shadow:none;filter:saturate(.6);}
-    .send-btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 12px 44px rgba(13,148,136,0.6);filter:brightness(1.07);}
-    .send-btn:not(:disabled):active{transform:scale(0.97);}
-    .disclaimer{text-align:center;font-size:12px;color:var(--textMuted);margin-top:10px;}
+    /* Send */
+    .send-btn{display:block;width:100%;min-height:62px;background:var(--yellow);color:var(--ink);font-size:22px;padding:16px;border-radius:24px;border:0;cursor:pointer;margin-top:22px;box-shadow:0 6px 0 var(--yellowDark);transition:transform .08s,box-shadow .08s,opacity .15s;}
+    .send-btn:not(:disabled):active{transform:translateY(5px);box-shadow:0 1px 0 var(--yellowDark);}
+    .send-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;}
+    .disclaimer{text-align:center;font-size:13px;color:var(--soft);margin-top:18px;}
+    .send-error{display:none;color:#ffc2cf;font-size:15px;text-align:center;margin-top:10px;}
 
     /* Success */
-    .success-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:75vh;text-align:center;padding:20px;animation:fadeUp .5s ease;}
-    .success-icon{width:92px;height:92px;border-radius:46px;background:radial-gradient(circle at 30% 25%,rgba(94,234,212,0.3),var(--tealDim));border:2px solid var(--teal);display:flex;align-items:center;justify-content:center;font-size:42px;margin-bottom:24px;box-shadow:0 0 44px rgba(13,148,136,0.55);animation:pulse 2.4s ease-in-out infinite;}
-    @keyframes pulse{0%,100%{box-shadow:0 0 44px rgba(13,148,136,0.45)}50%{box-shadow:0 0 64px rgba(13,148,136,0.75)}}
-    .success-title{font-size:30px;font-weight:900;letter-spacing:-0.5px;margin-bottom:10px;}
-    .success-sub{color:var(--textSec);font-size:15px;line-height:1.6;margin-bottom:20px;max-width:300px;}
-    .success-name{color:var(--tealLight);font-weight:800;}
-    .success-anon{font-size:13px;color:var(--textMuted);background:var(--glass);border:1px solid var(--border);border-radius:12px;padding:12px 18px;margin-bottom:32px;backdrop-filter:blur(12px);}
-    .store-note{display:none;font-size:13px;color:var(--tealLight);margin:-16px 0 28px;}
-    .another-btn{background:var(--tealDim);color:var(--tealLight);border:1.5px solid rgba(13,148,136,0.3);border-radius:var(--r);padding:15px 32px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:32px;transition:background .2s,transform .12s;}
-    .another-btn:hover{background:rgba(13,148,136,0.22);transform:translateY(-1px);}
-    .another-btn:active{transform:scale(.97);}
+    .success-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:75vh;text-align:center;padding:10px 0;}
+    .success-face{width:150px;height:150px;margin-bottom:14px;animation:pop .6s cubic-bezier(.3,1.7,.5,1);}
+    @keyframes pop{from{transform:scale(.3) rotate(-14deg)}to{transform:none}}
+    .success-title{font-size:40px;margin-bottom:8px;}
+    .success-sub{color:var(--soft);font-size:16px;line-height:1.6;margin-bottom:18px;max-width:300px;}
+    .success-name{color:var(--yellow);font-weight:800;overflow-wrap:anywhere;}
+    .success-anon{font-size:14px;color:#fff;background:var(--card);border-radius:18px;padding:12px 18px;margin-bottom:26px;}
+    .store-note{display:none;font-size:14px;color:var(--yellow);margin:-10px 0 24px;}
+    .another-btn{background:#fff;color:var(--ink);border:0;border-radius:20px;padding:15px 32px;font-size:19px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3);}
+    .another-btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.3);}
 
-    /* Bottom app CTA */
-    .bottom-cta{background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:24px 20px;text-align:center;margin-top:40px;width:100%;backdrop-filter:blur(16px);}
-    .bottom-cta-title{font-size:15px;font-weight:700;margin-bottom:6px;}
-    .bottom-cta-sub{font-size:13px;color:var(--textSec);margin-bottom:16px;line-height:1.5;}
-    .bottom-cta-btn{display:inline-block;background:linear-gradient(135deg,#0D9488,#0a8076);color:#fff;font-size:14px;font-weight:700;padding:13px 26px;border-radius:13px;text-decoration:none;box-shadow:0 6px 22px rgba(13,148,136,0.35);transition:transform .15s;}
-    .bottom-cta-btn:hover{transform:translateY(-2px);}
+    /* Get the app */
+    .bottom-cta{background:var(--card);border-radius:28px;padding:24px 20px;text-align:center;margin-top:40px;width:100%;}
+    .bottom-cta-title{font-size:22px;margin-bottom:6px;}
+    .bottom-cta-sub{font-size:14px;color:var(--soft);margin-bottom:18px;line-height:1.5;}
+    .bottom-cta-btn{display:inline-block;background:var(--yellow);color:var(--ink);font-size:17px;padding:13px 26px;border-radius:18px;text-decoration:none;box-shadow:0 5px 0 var(--yellowDark);margin-bottom:5px;}
 
-    /* Footer */
-    .footer{text-align:center;margin-top:40px;padding-top:20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;}
-    .footer a{font-size:12px;color:var(--textMuted);text-decoration:none;transition:color .2s;}
-    .footer a:hover{color:var(--tealLight);}
+    .footer{text-align:center;margin-top:34px;display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;}
+    .footer a{font-size:14px;color:var(--soft);text-decoration:none;padding:8px 0;}
 
-    /* ── Question of the day: the link carries ?type=q12 ── */
-    @font-face{font-family:Lilita;src:url(/send/ask/LilitaOne-Regular.ttf);font-display:swap;}
-    .ask-card{display:none;}
-    body.ask{--bg:#2f1a78;--surface:#3b2391;--surfaceHi:#4a30a3;--teal:#ffd23f;--tealDim:rgba(255,210,63,.16);--tealLight:#ffd23f;--border:rgba(255,255,255,.16);--text:#fff;--textSec:#e4dbff;--textMuted:#d3c6fa;--glass:#4a30a3;--r:24px;}
-    body.ask .orb,body.ask::before,body.ask .rcpt-card,body.ask .app-cta-banner,body.ask .refresh-note,body.ask #pick-sub{display:none!important;}
-    body.ask .topbar{background:#2f1a78;border-bottom:0;}
-    body.ask .logo{font-family:Lilita,sans-serif;font-weight:400;font-size:27px;letter-spacing:0;background:none;-webkit-text-fill-color:#fff;filter:none;}
-    body.ask .get-app{border-color:transparent;}
-    body.ask .wrap{padding-top:10px;}
-    body.ask .ask-card{display:flex;align-items:center;gap:12px;border-radius:30px;padding:20px 16px 20px 22px;margin-bottom:26px;}
-    .ask-who{font-size:15px;font-weight:600;color:#fff;overflow-wrap:anywhere;}
-    .ask-text{font-family:Lilita,sans-serif;font-weight:400;font-size:33px;line-height:1.16;color:#fff;margin-top:6px;overflow-wrap:anywhere;}
-    .ask-face{width:104px;height:104px;flex-shrink:0;}
-    .ask-card.long{position:relative;}
-    .ask-card.long .ask-text{font-size:27px;}
-    .ask-card.long .ask-who{padding-right:76px;}
-    .ask-card.long .ask-text{margin-top:30px;}
-    .ask-card.long .ask-face{position:absolute;top:10px;right:16px;width:58px;height:58px;}
-    body.ask .sec-head{font-family:Lilita,sans-serif;font-weight:400;font-size:21px;text-transform:none;letter-spacing:0;color:#fff;margin-bottom:10px;}
-    body.ask .type-box .sec-sub{display:none;}
-    body.ask .type-box textarea{background:#fff;border-color:#fff;color:#1d1233;min-height:96px;}
-    body.ask .type-box textarea:focus{border-color:#ffd23f;box-shadow:0 0 0 3px #ffd23f;}
-    body.ask .type-box textarea::placeholder{color:#6b6080;}
-    body.ask .tpl-card{background:#fff;border-color:#fff;padding:14px 18px;min-height:56px;backdrop-filter:none;}
-    body.ask .tpl-card.sel{background:#ffd23f;border-color:#ffd23f;box-shadow:0 5px 0 #b9820a;}
-    body.ask .tpl-accent{display:none;}
-    body.ask .tpl-text{color:#1d1233;font-size:16px;font-weight:600;}
-    body.ask .tpl-check{background:#1d1233;color:#ffd23f;box-shadow:none!important;}
-    body.ask .send-btn,body.ask .bottom-cta-btn{font-family:Lilita,sans-serif;font-weight:400;background:#ffd23f;color:#1d1233;box-shadow:0 6px 0 #b9820a;filter:none;}
-    body.ask .send-btn{font-size:22px;}
-    body.ask .send-btn:disabled{opacity:.45;box-shadow:none;}
-    body.ask .bottom-cta-btn{font-size:17px;box-shadow:0 5px 0 #b9820a;margin-bottom:5px;}
-    body.ask .bottom-cta-title{font-family:Lilita,sans-serif;font-weight:400;font-size:21px;}
-    body.ask .success-title{font-family:Lilita,sans-serif;font-weight:400;font-size:36px;}
-    body.ask .success-icon{box-shadow:none;animation:none;}
-    body.ask .spinner{filter:none;}
-    body.ask #send-error{color:#ffc2cf!important;font-size:15px!important;}
-
-    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}.state.on,.success-face{animation:none;}}
   </style>
 </head>
 <body>
-<div class="orb a"></div><div class="orb b"></div>
-
 <div class="topbar">
   <a href="/" class="logo">chitzy</a>
   <a href="https://play.google.com/store/apps/details?id=com.chitzy.app" class="get-app">Get the app ↗</a>
@@ -203,7 +130,7 @@
 <!-- Error -->
 <div id="s-error" class="state wrap">
   <div class="err-wrap">
-    <div class="err-emoji">😕</div>
+    <img class="err-face" src="/send/ask/sleep.png" alt="" width="132" height="132" />
     <h2 class="err-title" id="err-title">User not found</h2>
     <p class="err-sub" id="err-sub">This Chitzy link doesn't exist. Check the username and try again.</p>
   </div>
@@ -220,46 +147,27 @@
     <img class="ask-face" id="ask-face" alt="" width="104" height="104" />
   </div>
 
-  <div class="rcpt-card">
-    <div class="rcpt-av" id="rcpt-av">?</div>
-    <div class="rcpt-info">
-      <div class="rcpt-lbl">Sending to</div>
-      <div class="rcpt-name" id="rcpt-name">@...</div>
-      <span class="anon-chip">🔒 Anonymous</span>
-    </div>
-  </div>
-
-  <div class="drop-ctx" id="drop-ctx">
-    <div class="drop-ctx-label">↩ Replying to their drop</div>
-    <div class="drop-ctx-text" id="drop-ctx-text"></div>
-  </div>
-
   <!-- Typed message: shown only when the server says this person accepts them -->
   <div class="type-box" id="type-box">
     <p class="sec-head"><label for="type-text" id="type-label">Write your message</label></p>
-    <p class="sec-sub">Say what you've always wanted to say.</p>
     <textarea id="type-text" maxlength="200" placeholder="Type here in any language…"></textarea>
     <div class="type-foot"><span>Checked before it's sent. No links or numbers.</span><span id="type-count">0/200</span></div>
   </div>
 
-  <!-- Download CTA: shown when typing isn't available -->
-  <div class="app-cta-banner" id="app-cta">
-    <div class="app-cta-icon">✍️</div>
-    <div class="app-cta-body">
-      <div class="app-cta-title">Send custom messages</div>
-      <div class="app-cta-sub">Write anything you want in the Chitzy app.</div>
-    </div>
-    <a href="https://play.google.com/store/apps/details?id=com.chitzy.app" class="app-cta-link">Get app</a>
-  </div>
-
   <p class="sec-head" id="pick-head">Pick a message to send</p>
-  <p class="sec-sub" id="pick-sub">Tap one to select, then hit Send.</p>
-  <p class="refresh-note" id="refresh-note">🔄 Refreshes every 5 days · <a href="https://play.google.com/store/apps/details?id=com.chitzy.app" class="store-link">Download app</a> for daily picks &amp; to write your own</p>
-
   <div class="tpl-list" id="tpl-list">
     <div class="spinner-wrap" style="min-height:200px">
       <div class="spinner"></div>
     </div>
+  </div>
+
+  <!-- Shown when typing isn't available here -->
+  <div class="app-cta-banner" id="app-cta">
+    <div class="app-cta-body">
+      <div class="app-cta-title">Want to write your own?</div>
+      <div class="app-cta-sub">Send any message from the Chitzy app.</div>
+    </div>
+    <a href="https://play.google.com/store/apps/details?id=com.chitzy.app" class="app-cta-link">Get app</a>
   </div>
 
   <!-- Cloudflare Turnstile bot check. REPLACE data-sitekey with your real site key.
@@ -268,7 +176,7 @@
 
   <button class="send-btn" id="send-btn" disabled>Send Anonymously →</button>
   <p class="disclaimer">🔒 The recipient will never know it was you</p>
-  <p id="send-error" style="display:none;color:#F87171;font-size:13px;text-align:center;margin-top:8px;"></p>
+  <p id="send-error" class="send-error" role="alert"></p>
 
   <div class="bottom-cta">
     <div class="bottom-cta-title" id="cta-title">Want to receive anonymous messages too?</div>
@@ -289,8 +197,8 @@
 <!-- Success -->
 <div id="s-success" class="state wrap">
   <div class="success-wrap">
-    <div class="success-icon">💬</div>
-    <h2 class="success-title">Sent! 🎉</h2>
+    <img class="success-face" id="success-face" src="/send/ask/other.png" alt="" width="150" height="150" />
+    <h2 class="success-title">Sent!</h2>
     <p class="success-sub">Your anonymous message was delivered to<br><span class="success-name" id="success-name">@...</span></p>
     <p class="success-anon">🔒 They will never know it was you</p>
     <p class="store-note" id="store-note"></p>
@@ -353,7 +261,7 @@ function getQuestionId() {
 
 const ASK_COLORS = { Crush:'#c22f60', Funny:'#946200', Compliment:'#2f7a12', Friendship:'#1668a0', Motivation:'#b0470b', Appreciation:'#6a41c4', Other:'#0b716b' };
 
-// Any problem here leaves the normal page.
+// Any problem here leaves the everyday page.
 async function loadQuestion() {
   const id = getQuestionId();
   if (id === null) return;
@@ -361,18 +269,18 @@ async function loadQuestion() {
   if (data?.text) question = data;
 }
 
-function showQuestion() {
-  // No answers to tap and no typing: the question could not be answered, so show the normal page
+function showCard() {
+  // No answers to tap and no typing: the question could not be answered, so show the everyday page
   if (question && !question.answers?.length && !typingOn) question = null;
-  document.body.classList.toggle('ask', !!question);
-  if (!question) return;
-  const face = ASK_COLORS[question.face] ? question.face : 'Other';
-  document.querySelector('meta[name=theme-color]').content = '#2f1a78';
+  const card = question || { text: 'Tell me what you really think of me', face: 'Other' }; // same line as My Link in the app
+  const face = ASK_COLORS[card.face] ? card.face : 'Other';
   $('ask-card').style.background = ASK_COLORS[face];
-  $('ask-face').src = `/send/ask/${face.toLowerCase()}.png`;
-  $('ask-who').textContent = `${recipientName} asks`;
-  $('ask-text').textContent = question.text;
-  $('ask-card').classList.toggle('long', question.text.length > 24); // small face in the corner, full width for the words
+  $('ask-face').src = $('success-face').src = `/send/ask/${face.toLowerCase()}.png`;
+  $('ask-who').textContent = question ? `${recipientName} asks` : recipientName;
+  $('ask-text').textContent = card.text;
+  $('ask-card').classList.toggle('long', card.text.length > 24); // small face in the corner, full width for the words
+  if (!question) return;
+  $('app-cta').style.display = 'none';
   $('type-label').textContent = 'Write your answer';
   $('type-text').placeholder = 'Type your answer…';
   $('pick-head').textContent = typingOn ? 'Or pick an answer' : 'Pick an answer';
@@ -385,7 +293,6 @@ function getDropId() {
 }
 
 async function init() {
-  if (getQuestionId() !== null) document.body.classList.add('ask'); // right colours from the first moment
   show('s-loading');
   const username = getUsername();
   if (!username) { showErr('No username', 'Add a username to the URL, e.g. chitzy.in/SilentPanda42'); return; }
@@ -398,15 +305,13 @@ async function init() {
 
   recipientId   = user.id;
   recipientName = user.chitzy_name;
-  $('rcpt-av').textContent      = recipientName.charAt(0).toUpperCase();
-  $('rcpt-name').textContent    = '@' + recipientName;
   $('success-name').textContent = '@' + recipientName;
   document.title = `Send @${recipientName} an anonymous message — Chitzy`;
 
   // Drop context intentionally not shown on web — in-app only feature.
 
   await Promise.all([loadQuestion().catch(() => {}), loadTyping()]);
-  showQuestion();
+  showCard();
   if (question) listAnswers(); else await loadTemplates();
   show('s-send');
 }
@@ -423,7 +328,6 @@ async function loadTyping() {
   if (!typingOn) return;
   $('type-box').classList.add('on');
   $('app-cta').style.display = 'none';
-  $('refresh-note').style.display = 'none';
   $('pick-head').textContent = 'Or pick a message';
 }
 
@@ -444,8 +348,9 @@ async function loadTemplates() {
   const { data: qmData } = await db
     .from('quick_messages')
     .select('id, text')
-    .eq('platform', 'web')
-    .limit(15);
+    .eq('platform', 'app') // the same 3 lines free users see in the app today
+    .order('order_index')
+    .limit(3);
 
   const list = $('tpl-list');
   list.innerHTML = '';
@@ -469,10 +374,7 @@ function addCard(text, pick) {
   card.tabIndex = 0;
   card.setAttribute('role', 'button');
   card.innerHTML = `
-    <div class="tpl-accent" style="background:var(--teal)"></div>
-    <div class="tpl-body">
-      <div class="tpl-text">${esc(text)}</div>
-    </div>
+    <div class="tpl-text">${esc(text)}</div>
     <div class="tpl-check">✓</div>`;
   const choose = () => {
     clearPick();
@@ -559,7 +461,7 @@ const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS
 const IS_ANDROID = /Android/i.test(navigator.userAgent || '');
 const STORE_URL = IS_IOS ? APP_STORE_URL : PLAY_STORE_URL;
-document.querySelectorAll('.get-app, .app-cta-link, .store-link').forEach(a => { a.href = STORE_URL; });
+document.querySelectorAll('.get-app, .app-cta-link').forEach(a => { a.href = STORE_URL; });
 
 // After a successful send on a phone, take the sender to their store (once per visit) —
 // they've just seen how it works, so this is when they're most likely to install.
