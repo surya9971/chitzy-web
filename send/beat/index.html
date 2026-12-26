@@ -270,6 +270,7 @@ const P = {
   ran: () => `<div class="mid"><img width="150" src="img/motivation_sleep.png" alt=""><h2>Really?</h2><p>${esc(S.name)} will see that someone lost ${sum()} and ran away. They won't see who.</p></div><button class="go" data-go="pay">Fine, I'll pay up</button><p class="small">Or just close this page.</p>`,
   won: () => `<div class="mid">${cast('funny', 'motivation', 'crush')}<h2>You beat ${esc(S.name)}</h2><div class="big pop">${S.score}</div><p>You owe nothing. They'll be told someone beat them ${sum()}, but not who.</p><h2 style="font-size:25px;margin-top:8px">Now make your friends spill</h2><p>Get Chitzy, set a score and share it.</p></div>${getLink('Get my own link')}<button class="txt" data-go="pay">Tell them a secret anyway</button>`,
   sent: () => `<div class="mid"><img class="pop" width="150" src="img/other_zip.png" alt=""><h2>${S.won ? 'Secret sent' : 'Debt paid'}</h2><p>${esc(S.name)} will never know it was you.</p><h2 style="font-size:25px;margin-top:8px">Now make your friends spill</h2><p>Get Chitzy, set a score and share it. Whoever loses owes you a secret.</p></div>${getLink('Get my own link')}<a class="txt" href="/send/?to=${encodeURIComponent(S.name)}">Tell ${esc(S.name)} something else</a>`,
+  blocked: () => `<div class="mid"><img width="150" src="img/motivation_sleep.png" alt=""><h2>You can't play this one</h2><p>${esc(S.name)} isn't accepting anything from you.</p><h2 style="font-size:25px;margin-top:8px">Start your own</h2><p>Get Chitzy, set a score and share it. Whoever loses owes you a secret.</p></div>${getLink('Get my own link')}`,
   used: () => `<div class="mid"><img width="150" src="img/motivation_sleep.png" alt=""><h2>You had your one chance</h2><p>When ${esc(S.name)} sets a new score, you can try again. You can still tell them a secret.</p></div><a class="go" href="/send/?to=${encodeURIComponent(S.name)}">Tell them a secret</a>${getLink('Get my own link').replaceAll('class="go"', 'class="go" style="background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.3)"')}`,
 };
 const COLOR = { hi: '#0b716b', ready: '#0b716b', pay: '#8a1f4f', won: '#0b716b', sent: '#0b716b' };
@@ -280,7 +281,7 @@ function show(k) {
   if (k === 'pay') { S.line = null; human(); }
 }
 const fail = m => { const e = $('err'); if (e) { e.textContent = m; e.scrollIntoView({ block: 'nearest' }); } };
-const WHY = { offline: 'No internet. Check it and try again.', blocked: "This person isn't accepting anything from you.", busy: 'Too many rounds from here today. Try again tomorrow.' };
+const WHY = { offline: 'No internet. Check it and try again.', busy: 'Too many rounds from here today. Try again tomorrow.' };
 
 // Cloudflare's "are you human" check, needed only for the secret.
 let bot = null;
@@ -300,6 +301,7 @@ const GO = {
     if (r.ok) { S.score = await play(false); return GO.save(); }
     if (r.error === 'used' || r.error === 'own') return open();
     if (r.error === 'gone') return everyday();
+    if (r.error === 'blocked') return show('blocked');
     btn.disabled = false; fail(WHY[r.error] || 'Something went wrong. Please try again.');
   },
   async save() {
