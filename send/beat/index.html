@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Beat me or spill — Chitzy</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2f1a78">
+<link rel="preload" href="/send/ask/LilitaOne-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<style>
+@font-face{font-family:Lilita;src:url(/send/ask/LilitaOne-Regular.ttf);font-display:swap}
+:root{color-scheme:dark;--night:#2f1a78;--card:#4a30a3;--ink:#1d1233;--yel:#ffd23f;--lip:#b9820a;--pink:#ffc2cf}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#1c0f4d;color:#fff;font:500 17px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Inter,sans-serif}
+#app{position:relative;height:100dvh;max-width:480px;margin:auto;overflow:hidden;background:var(--night);-webkit-user-select:none;user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+h1,h2,.go,.f,.big{font-family:Lilita,system-ui,sans-serif;font-weight:400}
+h1,h2,p{margin:0;text-wrap:balance;overflow-wrap:anywhere}h1,h2{line-height:1.08}h1{font-size:42px}h2{font-size:33px}
+button,a{font:inherit;border:0;color:inherit;cursor:pointer;text-decoration:none}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.go{display:flex;align-items:center;justify-content:center;flex:none;width:100%;min-height:62px;padding:10px 16px;border-radius:24px;font-size:22px;color:var(--ink);background:var(--yel);box-shadow:0 6px 0 var(--lip)}
+.go:active{transform:translateY(5px);box-shadow:0 1px 0 var(--lip)}.go:disabled{opacity:.55;box-shadow:none}
+.txt{display:block;flex:none;background:none;width:100%;min-height:46px;padding:11px;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-align:center}
+#top{position:absolute;inset:0 0 auto;display:flex;gap:8px;padding:12px 16px;pointer-events:none}
+#top>*{height:40px;display:flex;align-items:center;border-radius:16px;background:rgba(0,0,0,.34);padding:0 13px;font-size:18px}
+#bar{flex:1;padding:0!important;overflow:hidden;position:relative}#bar i{position:absolute;inset:0;background:var(--lip);transform-origin:left}
+#bar.hot i{background:#e02a4a}#bar b{position:relative;margin:auto;font-weight:400;font-size:22px}
+#mute{pointer-events:auto;color:#fff;width:44px;padding:0!important;justify-content:center}
+#ui{position:absolute;inset:0;display:flex;flex-direction:column;padding:16px 20px max(20px,env(safe-area-inset-bottom));gap:12px;overflow-y:auto;text-align:center}
+#ui[hidden],#top[hidden]{display:none}
+.logo{font-size:25px;align-self:center}
+.mid{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px}
+.big{font-size:124px;line-height:.95;color:var(--yel)}
+.cast{display:flex;justify-content:center;align-items:end}.cast img{width:96px;margin:0 -8px}.cast img:nth-child(2){width:136px;z-index:1}
+.how{display:grid;gap:8px;width:100%;text-align:left}.how div{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:7px 14px;font-weight:600;font-size:15.5px;line-height:1.3}.how img{width:40px;height:40px;object-fit:contain;flex:none}
+textarea{display:block;width:100%;height:98px;border:0;border-radius:22px;padding:14px 16px;font:500 17px/1.4 inherit;font-family:inherit;background:#fff;color:var(--ink);resize:none;-webkit-user-select:text;user-select:text}
+textarea::placeholder{color:#6b6080}
+.lines{display:grid;gap:8px;width:100%}.lines button{font-weight:600;font-size:16px;line-height:1.3;background:rgba(0,0,0,.28);color:#fff;border-radius:18px;min-height:50px;padding:10px 15px;text-align:left}
+.lines button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.small{font-size:14px;color:#efe8ff}.err{color:var(--pink);font-weight:600;min-height:0}.err:empty{display:none}
+.stores{display:flex;gap:10px;width:100%}.stores .go{flex:1;width:auto;font-size:18px}
+.foot{display:flex;justify-content:center;gap:24px;font-size:14px;flex:none}.foot a{padding:9px 0;color:#efe8ff}
+.pop{animation:pop .45s cubic-bezier(.2,1.7,.4,1) both}@keyframes pop{from{transform:scale(.3);opacity:0}}
+.spin{width:44px;height:44px;border:5px solid var(--card);border-top-color:var(--yel);border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-height:640px){h1{font-size:33px}h2{font-size:27px}.big{font-size:88px}.cast img{width:66px}.cast img:nth-child(2){width:92px}textarea{height:74px}.mid{gap:9px}#ui{gap:8px;padding-top:10px}.how div{padding:3px 12px}}
+@media(max-height:600px){.cast{display:none}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+</head>
+<body>
+<main id="app">
+  <canvas id="cv" aria-label="Hoop game. Flick a character up into the hoop. On a keyboard, press space to throw."></canvas>
+  <div id="top" class="f" hidden><span id="vs"></span><div id="bar"><i></i><b id="clock"></b></div><button id="mute" aria-label="Sound is on">♪</button></div>
+  <section id="ui" aria-live="polite"></section>
+</main>
+<script type="module">
+// The friend's side of "Beat me or spill": 3 practice throws, ONE real round, and a loser owes a secret.
+// Rules: round.js, the same file as in the app. One chance is kept by the server (beat-challenge).
+import { createRound, fitRound, tick, toss, grab, onFire, inLast, SECONDS, GOLD_LIFE, BOMB_LIFE } from './round.js';
+
+const EDGE = 'https://hupqcccvzkgetxrausda.supabase.co/functions/v1', REST = 'https://hupqcccvzkgetxrausda.supabase.co/rest/v1';
+const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh1cHFjY2N2emtnZXR4cmF1c2RhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwOTcwNTQsImV4cCI6MjA4OTY3MzA1NH0.iwB-odabUyF6TUDwC2Frf-nBzwzp_WT_ILFNZV2QyXs';
+const SITE_KEY = '0x4AAAAAADooc19gyyAz2Vzx';
+const $ = i => document.getElementById(i), cv = $('cv'), c = cv.getContext('2d'), ui = $('ui'), TAU = Math.PI * 2;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
+
+const q = new URLSearchParams(location.search), to = q.get('to') || '', id = (/^b([0-9a-f]{10})$/.exec(q.get('type') || '') || [])[1];
+const everyday = () => location.replace(to ? '/send/?to=' + encodeURIComponent(to) : '/');
+
+// Same code as the send page: one browser is one person for limits, blocks and the one chance.
+const browserId = (() => {
+  const fresh = () => crypto.randomUUID ? crypto.randomUUID()
+    : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+  try { let v = localStorage.getItem('chitzy_browser'); if (!v) { v = fresh(); localStorage.setItem('chitzy_browser', v); } return v; } catch { return fresh(); }
+})();
+
+async function post(fn, body) {
+  try {
+    const r = await fetch(`${EDGE}/${fn}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ browserId, ...body }) });
+    const d = await r.json().catch(() => ({}));
+    return r.ok ? d : { ...d, error: d.error || 'failed' };
+  } catch { return { error: 'offline' }; }
+}
+const beat = (action, more) => post('beat-challenge', { action, id, ...more });
+
+// ── pictures and sound ──
+const CAST = ['crush', 'funny', 'compliment', 'friendship', 'motivation', 'appreciation', 'other'];
+const IMG = {}, img = n => IMG[n] || (IMG[n] = Object.assign(new Image(), { src: 'img/' + n + '.png' }));
+['hoop_back', 'hoop_front', 'gold_ok', 'gold_happy', 'bomb', 'flame', 'rays', ...CAST.flatMap(k => [k + '_ok', k + '_happy'])].forEach(img);
+let ac, mute = false;
+function beep(f, to, len = .12, type = 'triangle', vol = .16, wait = 0) {
+  if (mute || !ac) return;
+  const t = ac.currentTime + wait, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, to), t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len);
+}
+const tune = (notes, gap) => notes.forEach((f, i) => beep(f, f, .2, 'triangle', .15, i * gap));
+const wakeSound = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} };
+const buzz = n => { try { navigator.vibrate && navigator.vibrate(n); } catch {} };
+
+// ── the round ──
+let W = 390, H = 780, g = null, fx = null, raf = 0, drag = null, done = null;
+function size() {
+  const b = $('app').getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1);
+  W = b.width; H = b.height; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0);
+  if (g) fitRound(g, W, H);
+  draw();
+}
+const say = (text, col = '#fff') => { fx.note = { text, col, t: 0 }; };
+function burst(x, y, cols, n = 16, p = 7) {
+  if (calm) return;
+  for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(p * .3, p); fx.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, r: rnd(3, 8), col: pick(cols), t: rnd(26, 46) }); }
+}
+function play(practice) {
+  return new Promise(end => {
+    g = createRound(CAST.length, practice); done = end;
+    fx = { bits: [], pops: [], note: null, net: 0, flash: 0, shake: 0, sec: SECONDS, go: 0 };
+    fitRound(g, W, H);
+    ui.hidden = true; $('top').hidden = false; $('bar').style.visibility = practice ? 'hidden' : '';
+    $('vs').textContent = practice ? 'Practice' : 'Beat ' + S.target;
+    let last = 0, acc = 0;
+    cancelAnimationFrame(raf);
+    const loop = t => {
+      if (!g) return;
+      acc += last ? Math.min(60, t - last) : 16.7; last = t;
+      while (acc >= 16.66) { tick(g); step(); acc -= 1000 / 60; }
+      const seen = g.events; g.events = []; seen.forEach(heard);
+      draw();
+      if (g.over) { const r = g.score; g = null; drag = null; $('top').hidden = true; return done(r); }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  });
+}
+function heard(e) {
+  if (e.type === 'go') { fx.go = 27; beep(880, 880, .1, 'square', .05); }
+  if (e.type === 'in') {
+    fx.net = fx.flash = 1; buzz(e.gold ? 60 : 25);
+    if (e.gold) tune([523, 659, 784, 1047], .06); else { const b = 420 * Math.pow(1.06, Math.min(g.run, 14)); beep(b, b, .1); beep(b * 1.5, b * 1.5, .16, 'triangle', .16, .08); }
+    burst(g.hoopX, g.rim + 30, e.gold ? ['#ffd23f', '#fff3b0', '#ffb300'] : ['#fff', '#ff4f8b', '#6ee7ff', '#ffd23f'], e.gold ? 28 : 14);
+    fx.pops.push({ text: '+' + e.points, x: g.hoopX, y: g.rim + 100 * g.k, col: e.gold ? '#ffd23f' : '#fff', s: 30 + Math.min(20, e.points * 3), t: 0 });
+    if (e.late) say('Buzzer beater!', '#ffd23f'); else if (e.lit && !g.practice) say('On fire! x2', '#ffb066'); else if (e.gold) say('Gold!', '#ffd23f');
+    if (!g.practice && !fx.won && g.score > S.target) { fx.won = true; say('You passed them!', '#7df0a8'); }
+  }
+  if (e.type === 'miss') { beep(260, 150, .2, 'sine', .09); if (e.out) say('Fire out!', '#cfc4ff'); }
+  if (e.type === 'safe') { beep(700, 900, .1, 'sine', .1); say('Safe! +1', '#7df0a8'); }
+  if (e.type === 'boom') {
+    beep(150, 35, .45, 'sawtooth', .2); buzz(200); fx.shake = calm ? 0 : 14;
+    say(e.lost ? `${e.why} -${e.lost}` : e.why, '#ff9dac'); burst(W / 2, H * .7, ['#ff3b5c', '#ff9a3c', '#ffd23f'], 26, 10);
+  }
+  if (e.type === 'last') say('Last 5: double points!', '#ffd23f');
+  if (e.type === 'time') { drag = null; say("Time's up!"); tune([660, 520, 392], .15); }
+}
+// Effects only, nothing here changes the score.
+function step() {
+  fx.net *= .86; fx.flash *= .9; fx.shake *= .86; if (fx.go) fx.go--;
+  for (const p of fx.bits) { p.x += p.vx; p.y += p.vy; p.vy += .18; p.t--; }
+  fx.bits = fx.bits.filter(p => p.t > 0);
+  for (const p of fx.pops) p.t++; fx.pops = fx.pops.filter(p => p.t < 55);
+  if (fx.note && ++fx.note.t > 60) fx.note = null;
+  const sec = Math.ceil(g.left / 60); if (sec !== fx.sec) { fx.sec = sec; if (sec && sec <= 5) beep(880, 880, .05, 'square', .05); }
+}
+
+// ── throwing: the same finger rules as the app ──
+const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+cv.addEventListener('pointerdown', e => {
+  if (!g || g.ready > 0 || g.left <= 0 || drag) return;
+  const [x, y] = at(e), b = grab(g, x, y);
+  if (!b) return;
+  try { cv.setPointerCapture(e.pointerId); } catch {}
+  b.held = true; drag = { id: e.pointerId, b, ox: b.x - x, oy: b.y - y, tr: [[performance.now(), x, y]] };
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const [x, y] = at(e), n = performance.now();
+  drag.tr.push([n, x, y]); while (drag.tr.length > 2 && n - drag.tr[0][0] > 80) drag.tr.shift();
+  drag.b.x = x + drag.ox; drag.b.y = Math.min(H - drag.b.r, Math.max(H * .52, y + drag.oy));
+});
+function drop(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { b, tr } = drag; drag = null; b.held = false;
+  if (!g) return;
+  const a = tr[0], z = tr[tr.length - 1], ms = Math.max(16.67, z[0] - a[0]), old = performance.now() - z[0] > 90;
+  const v = p => old ? 0 : Math.max(-34, Math.min(34, p / ms * 16.67));
+  if (toss(g, b, v(z[1] - a[1]), v(z[2] - a[2]))) beep(240, 620, .13, 'sine', .12);
+}
+cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
+addEventListener('keydown', e => {
+  if (e.code !== 'Space' || !g || g.ready > 0 || e.target.closest('button,textarea')) return;
+  e.preventDefault();
+  const b = g.rack.find(b => b && b.kind !== 'bomb') || g.rack.find(Boolean);
+  if (b) b.kind === 'bomb' ? toss(g, b, 20, -4) : toss(g, b, (g.hoopX - b.x) / 50, -26);
+});
+
+// ── drawing ──
+const has = n => { const i = img(n); return i.complete && i.naturalWidth ? i : null; };
+function ball(b) {
+  const age = g.f - b.born, loose = b.up || b.done || b.wild || b.falling, d = b.r * 2, s = (loose ? 1 : Math.min(1, .3 + age * .07)) * (b.held ? 1.1 : 1);
+  c.save(); c.translate(b.x, b.y);
+  if (b.kind === 'gold' && !loose && has('rays')) { c.save(); c.rotate(calm ? 0 : age * .018); c.drawImage(img('rays'), -d * .9, -d * .9, d * 1.8, d * 1.8); c.restore(); }
+  if (onFire(g) && loose && !b.falling && has('flame')) { c.save(); c.rotate(Math.PI); c.drawImage(img('flame'), -d * .72, -d * 1.27, d * 1.45, d * 1.9); c.restore(); }
+  if (b.kind && !loose) {
+    const left = Math.max(0, 1 - age / (b.kind === 'gold' ? GOLD_LIFE : BOMB_LIFE));
+    c.lineCap = 'round'; c.lineWidth = 8; c.strokeStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.moveTo(-b.r * .75, b.r + 13); c.lineTo(b.r * .75, b.r + 13); c.stroke();
+    if (left > .02) { c.strokeStyle = b.kind === 'gold' ? '#ffd23f' : '#ff3b5c'; c.beginPath(); c.moveTo(-b.r * .75, b.r + 13); c.lineTo(b.r * (1.5 * left - .75), b.r + 13); c.stroke(); }
+  }
+  c.rotate(b.a * Math.PI / 180); c.scale(s, s);
+  const look = b.up || b.done ? 'happy' : 'ok', [big, up] = b.kind === 'gold' ? [1.28, .275] : b.kind === 'bomb' ? [1.14, .09] : [1, 0];
+  const i = has(b.kind === 'bomb' ? 'bomb' : b.kind === 'gold' ? 'gold_' + look : CAST[b.face] + '_' + look);
+  if (i) c.drawImage(i, -d * big / 2, -b.r - d * up, d * big, d * big);
+  c.restore();
+}
+function txt(t, x, y, s, col, a = 1, line = true) {
+  c.globalAlpha = a; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  c.font = s + 'px Lilita,system-ui'; const wide = c.measureText(t).width; if (wide > W - 32) { s *= (W - 32) / wide; c.font = s + 'px Lilita,system-ui'; }
+  if (line) { c.strokeStyle = 'rgba(29,18,51,.75)'; c.lineWidth = s * .16; c.strokeText(t, x, y); }
+  c.fillStyle = col; c.fillText(t, x, y); c.globalAlpha = 1;
+}
+function draw() {
+  c.save(); c.clearRect(0, 0, W, H);
+  if (!g) { c.restore(); return; }
+  const fire = onFire(g), last = inLast(g) && g.left > 0, k = g.k;
+  c.fillStyle = fire ? '#5a1748' : last ? '#46207f' : '#2f1a78'; c.fillRect(0, 0, W, H);
+  if (fx.shake > .5) c.translate(rnd(-fx.shake, fx.shake), rnd(-fx.shake, fx.shake));
+  c.fillStyle = 'rgba(255,255,255,.055)'; for (const r of [W * .72, W * .48, W * .26]) { c.beginPath(); c.arc(g.hoopX, g.rim + 20, r, 0, TAU); c.fill(); }
+  const top = g.rim + 74 * k, gap = g.slotY - g.r - 14 - top, big = Math.min(136, Math.max(54, gap * .5)), my = top + gap * .44;
+  txt(g.score, W / 2, my, big * (1 + fx.flash * .2), fire ? '#ffc073' : '#fff', 1, false);
+  const more = S.target - g.score + 1;
+  const line = fx.note ? fx.note : { col: '#ffd23f', text: g.practice ? 'Flick them up into the hoop' : fire ? `${g.run} in a row, double points` : more > 0 ? `${more} more to win` : 'You are winning!' };
+  txt(line.text, W / 2, my + big * .62 + 12, fx.note ? 26 : 19, line.col, 1, false);
+  const hoop = (n, dy = 0, sy = 1) => { const i = has(n); if (i) c.drawImage(i, g.hoopX - 90 * k, g.rim - 104 * k + dy, 180 * k, 176 * k * sy); };
+  const behind = b => b.falling && !b.wild;
+  hoop('hoop_back'); g.fly.filter(behind).forEach(ball); hoop('hoop_front', fx.net * 8, 1 + fx.net * .1);
+  g.fly.filter(b => !behind(b)).forEach(ball); g.rack.forEach(b => b && ball(b));
+  for (const p of fx.bits) { c.globalAlpha = Math.min(1, p.t / 16); c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, p.r, 0, TAU); c.fill(); }
+  c.globalAlpha = 1;
+  for (const p of fx.pops) txt(p.text, p.x, p.y - p.t * .7, p.s * Math.min(1, p.t / 7) + 1, p.col, Math.min(1, (55 - p.t) / 16));
+  if (g.ready > 0) txt('Ready?', W / 2, my, 64, '#ffd23f'); else if (fx.go) txt('Go!', W / 2, my, 70, '#ffd23f');
+  $('clock').textContent = fx.sec; $('bar').firstElementChild.style.transform = `scaleX(${g.left / (SECONDS * 60)})`; $('bar').className = fx.sec <= 5 ? 'hot' : '';
+  c.restore();
+}
+
+// ── the pages around it ──
+const S = { name: to, target: 0, owner: null, score: 0, won: false, lines: [], line: null, typing: false, left: 2 };
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), DROID = /Android/i.test(navigator.userAgent);
+const APPLE = 'https://apps.apple.com/app/id6762053910', PLAY = 'https://play.google.com/store/apps/details?id=com.chitzy.app';
+const getLink = label => IOS || DROID ? `<a class="go" href="${IOS ? APPLE : PLAY}">${label}</a>` : `<div class="stores"><a class="go" href="${APPLE}">App Store</a><a class="go" href="${PLAY}">Google Play</a></div>`;
+const cast = (a, b, d) => `<div class="cast">${[a, b, d].map((k, i) => `<img src="img/${k}_${i === 1 ? 'happy' : 'ok'}.png" alt="">`).join('')}</div>`;
+const how = `<div class="how"><div><img src="img/gold_happy.png" alt="">Gold is worth 3. Be quick, it leaves.</div><div><img src="img/bomb.png" alt="">Flick bombs off the side, never into the hoop.</div><div><img src="img/flame.png" alt="">3 in a row starts a fire: double points.</div></div>`;
+const sum = () => `${S.score} to ${S.target}`;
+const P = {
+  wait: () => `<div class="mid"><div class="spin"></div><p>One moment...</p></div>`,
+  hi: () => `<div class="logo f">chitzy</div><div class="mid">${cast('friendship', 'crush', 'funny')}<h1>${esc(S.name)} scored ${S.target}</h1><p>Beat it in ${SECONDS} seconds, or you owe them a secret. They won't know who you are.</p>${how}</div>
+    <p class="err" id="err" role="alert"></p><button class="go" data-go="practice">Take 3 practice throws</button><button class="txt" data-go="real">Skip practice, start now</button>`,
+  ready: () => `<div class="mid">${cast('motivation', 'other', 'compliment')}<h1>Now for real</h1><p>${S.hits ? `${S.hits} of 3 went in.` : 'Flick straight at the hoop. It bends a little to help you.'} You need ${S.target + 1} to win.</p><p><b>You get one chance.</b> Closing the page uses it up.</p></div>
+    <p class="err" id="err" role="alert"></p><button class="go" data-go="real">Use my one chance</button><button class="txt" data-go="practice">3 more practice throws</button>`,
+  off: () => `<div class="mid"><img width="150" src="img/motivation_sleep.png" alt=""><h2>It didn't open</h2><p>Check your internet and try again.</p></div><button class="go" data-go="open">Try again</button>`,
+  unsaved: () => `<div class="mid"><h2>You scored</h2><div class="big">${S.score}</div><p>It isn't saved yet. Check your internet and try again.</p></div><button class="go" data-go="save">Try again</button>`,
+  pay: () => {
+    const can = S.typing && S.left > 0;
+    return `<div class="mid"><h2>${S.won ? 'Tell them a secret' : (S.score === S.target ? 'A draw, ' : 'You lost, ') + sum()}</h2><p>${S.won ? esc(S.name) + " won't know who you are." : `You owe ${esc(S.name)} a secret. ${can ? 'Write one, or pick a line.' : 'Pick a line.'}`}</p>
+    ${can ? '<textarea id="tx" maxlength="200" aria-label="Your secret" placeholder="Something you never told them..."></textarea><p class="small">Checked before it\'s sent. No links or numbers.</p>' : ''}
+    <div class="lines">${S.lines.map((l, i) => `<button data-l="${i}" aria-pressed="false">${esc(l.text)}</button>`).join('')}</div><div id="bot"></div></div>
+    <p class="err" id="err" role="alert"></p><button class="go" data-go="send">${S.won ? 'Send it' : 'Pay up'}</button><button class="txt" data-go="${S.won ? 'won' : 'ran'}">${S.won ? 'Go back' : 'Run away'}</button>`;
+  },
+  ran: () => `<div class="mid"><img width="150" src="img/motivation_sleep.png" alt=""><h2>Really?</h2><p>${esc(S.name)} will see that someone lost ${sum()} and ran away. They won't see who.</p></div><button class="go" data-go="pay">Fine, I'll pay up</button><p class="small">Or just close this page.</p>`,
+  won: () => `<div class="mid">${cast('funny', 'motivation', 'crush')}<h2>You beat ${esc(S.name)}</h2><div class="big pop">${S.score}</div><p>You owe nothing. They'll be told someone beat them ${sum()}, but not who.</p><h2 style="font-size:25px;margin-top:8px">Now make your friends spill</h2><p>Get Chitzy, set a score and share it.</p></div>${getLink('Get my own link')}<button class="txt" data-go="pay">Tell them a secret anyway</button>`,
+  sent: () => `<div class="mid"><img class="pop" width="150" src="img/other_zip.png" alt=""><h2>${S.won ? 'Secret sent' : 'Debt paid'}</h2><p>${esc(S.name)} will never know it was you.</p><h2 style="font-size:25px;margin-top:8px">Now make your friends spill</h2><p>Get Chitzy, set a score and share it. Whoever loses owes you a secret.</p></div>${getLink('Get my own link')}<a class="txt" href="/send/?to=${encodeURIComponent(S.name)}">Tell ${esc(S.name)} something else</a>`,
+  used: () => `<div class="mid"><img width="150" src="img/motivation_sleep.png" alt=""><h2>You had your one chance</h2><p>When ${esc(S.name)} sets a new score, you can try again. You can still tell them a secret.</p></div><a class="go" href="/send/?to=${encodeURIComponent(S.name)}">Tell them a secret</a>${getLink('Get my own link').replaceAll('class="go"', 'class="go" style="background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.3)"')}`,
+};
+const COLOR = { hi: '#0b716b', ready: '#0b716b', pay: '#8a1f4f', won: '#0b716b', sent: '#0b716b' };
+function show(k) {
+  g = null; cancelAnimationFrame(raf); draw(); $('top').hidden = true; ui.hidden = false;
+  ui.innerHTML = P[k]() + (['wait', 'unsaved', 'off'].includes(k) ? '' : '<div class="foot"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/help">Help</a></div>');
+  ui.style.background = COLOR[k] || 'var(--night)'; ui.scrollTop = 0;
+  if (k === 'pay') { S.line = null; human(); }
+}
+const fail = m => { const e = $('err'); if (e) { e.textContent = m; e.scrollIntoView({ block: 'nearest' }); } };
+const WHY = { offline: 'No internet. Check it and try again.', blocked: "This person isn't accepting anything from you.", busy: 'Too many rounds from here today. Try again tomorrow.' };
+
+// Cloudflare's "are you human" check, needed only for the secret.
+let bot = null;
+function human(n = 0) {
+  bot = null;
+  if (!$('bot')) return;
+  if (!window.turnstile) { if (n < 100) setTimeout(() => human(n + 1), 200); return; }
+  bot = turnstile.render('#bot', { sitekey: SITE_KEY, theme: 'dark' });
+}
+
+const GO = {
+  open: () => open(),
+  async practice() { S.hits = await play(true); show('ready'); },
+  async real(btn) {
+    btn.disabled = true;
+    const r = await beat('start');
+    if (r.ok) { S.score = await play(false); return GO.save(); }
+    if (r.error === 'used' || r.error === 'own') return open();
+    if (r.error === 'gone') return everyday();
+    btn.disabled = false; fail(WHY[r.error] || 'Something went wrong. Please try again.');
+  },
+  async save() {
+    show('wait');
+    let r;
+    for (let i = 0; i < 3; i++) { r = await beat('finish', { score: S.score }); if (!['offline', 'failed'].includes(r.error)) break; await new Promise(f => setTimeout(f, 900)); }
+    if (r.error) return show(r.error === 'not_saved' ? 'used' : 'unsaved');
+    S.score = r.score; S.won = r.won;
+    if (S.won) tune([523, 659, 784, 1047, 1319], .09);
+    show(S.won ? 'won' : 'pay');
+  },
+  async send(btn) {
+    const text = ($('tx')?.value || '').trim();
+    if (!text && !S.line) return fail(S.typing && S.left > 0 ? 'Write something, or pick a line.' : 'Pick a line first.');
+    const turnstileToken = window.turnstile && bot !== null ? turnstile.getResponse(bot) : '';
+    if (!turnstileToken) return fail("Checking you're human. Give it a second, then tap again.");
+    btn.disabled = true; btn.textContent = text ? 'Checking...' : 'Sending...'; fail('');
+    const r = await post('send-message-web', { recipientId: S.owner, turnstileToken, beatId: id, ...(text ? { text } : { quickMessageId: S.line.id }) });
+    if (Number.isInteger(r.left)) S.left = r.left;
+    if (r.success) { tune([523, 659, 784], .09); return show('sent'); }
+    btn.disabled = false; btn.textContent = S.won ? 'Send it' : 'Pay up';
+    fail(r.error === 'offline' ? WHY.offline : r.error === 'failed' ? 'Something went wrong. Please try again.' : r.error);
+    if (window.turnstile && bot !== null) turnstile.reset(bot); // each check works once
+  },
+};
+ui.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  wakeSound();
+  if (b.dataset.l) { S.line = S.lines[b.dataset.l]; if ($('tx')) $('tx').value = ''; press(b); fail(''); return; }
+  const k = b.dataset.go; GO[k] ? GO[k](b) : show(k);
+});
+const press = on => ui.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b === on));
+ui.addEventListener('input', () => { S.line = null; press(null); fail(''); });
+$('mute').onclick = () => { mute = !mute; $('mute').style.opacity = mute ? .4 : 1; $('mute').setAttribute('aria-label', mute ? 'Sound is off' : 'Sound is on'); };
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden || !g) return;
+  if (drag) { drag.b.held = false; drag = null; }
+  if (g.f && g.left > 0) g.ready = 60; // coming back starts with a short "Ready?"
+});
+
+async function open() {
+  show('wait');
+  const [r, lines] = await Promise.all([beat('look'), fetch(`${REST}/quick_messages?select=id,text&platform=eq.app&order=order_index&limit=3`, { headers: { apikey: ANON } }).then(x => x.json()).catch(() => [])]);
+  if (r.error === 'gone') return everyday(); // older than 90 days, or a broken link
+  if (r.error || !r.name) return show('off');
+  Object.assign(S, { name: r.name, target: r.target, owner: r.owner_id, lines: Array.isArray(lines) ? lines : [] });
+  const t = await post('send-message-web', { action: 'info', recipientId: S.owner });
+  S.typing = t.typing === true; if (Number.isInteger(t.left)) S.left = t.left;
+  if (!r.mine) return show('hi');
+  if (!r.mine.done) return show('used');
+  S.score = r.mine.score; S.won = S.score > S.target;
+  show(S.won ? 'won' : r.mine.paid ? 'used' : 'pay');
+}
+new ResizeObserver(size).observe($('app')); size();
+if (!id) everyday(); else open();
+</script>
+</body>
+</html>

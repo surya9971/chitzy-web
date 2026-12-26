@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <script>
+    // chitzy.in/name?type=b<id> is a "Beat me or spill" challenge: it has its own page
+    if (/^b[0-9a-f]{10}$/.test(new URLSearchParams(location.search).get('type') || '')) location.replace('/send/beat/' + location.search);
+  </script>
   <title>Send anonymously — Chitzy</title>
   <meta property="og:title"       content="Send an anonymous message 💬" />
   <meta property="og:description" content="Say what you've always wanted to — anonymously. They'll never know it was you." />
