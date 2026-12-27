@@ -6,7 +6,7 @@
   <script>
     // A link's code is in m (the Cloudflare Worker drops it from type): q12 = question of the day,
     // b<10 hex> = a "Beat me or spill" challenge, which has its own page
-    const linkCode = ['m', 'type'].map(k => new URLSearchParams(location.search).get(k) || '').find(v => /^(q\d{1,5}|b[0-9a-f]{10})$/.test(v)) || '';
+    const linkCode = ['m', 'type'].map(k => new URLSearchParams(location.search).get(k) || '').find(v => /^(q\d{1,5}|[ab][0-9a-f]{10})$/.test(v)) || '';
     if (linkCode[0] === 'b') location.replace('/send/beat/' + location.search);
   </script>
   <title>Send anonymously — Chitzy</title>
@@ -60,6 +60,8 @@
     .ask-card.long .ask-text{font-size:27px;margin-top:30px;}
     .ask-card.long .ask-who{padding-right:76px;}
     .ask-card.long .ask-face{position:absolute;top:10px;right:16px;width:58px;height:58px;}
+
+    .ask-report{display:block;margin:-20px auto 12px;min-height:44px;padding:0 16px;background:none;border:0;color:#fff;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 
     .sec-head{font-size:21px;margin-bottom:10px;}
 
@@ -152,6 +154,7 @@
     </div>
     <img class="ask-face" id="ask-face" alt="" width="104" height="104" />
   </div>
+  <button type="button" class="ask-report" id="ask-report" style="display:none" onclick="reportQuestion()">Report this question</button>
 
   <!-- Typed message: shown only when the server says this person accepts them -->
   <div class="type-box" id="type-box">
@@ -268,14 +271,20 @@ function getQuestionId() {
   return m ? Number(m[1]) : null;
 }
 
-const ASK_COLORS = { Crush:'#c22f60', Funny:'#946200', Compliment:'#2f7a12', Friendship:'#1668a0', Motivation:'#b0470b', Appreciation:'#6a41c4', Other:'#0b716b' };
+const ASK_COLORS = { Crush:'#c22f60', Funny:'#946200', Compliment:'#2f7a12', Friendship:'#1668a0', Motivation:'#b0470b', Appreciation:'#6a41c4', Other:'#0b716b', Gold:'#8a6100' };
 
 // Any problem here leaves the everyday page.
 async function loadQuestion() {
+  // Their own question (Pro): only opens together with its owner's name
+  if (/^a[0-9a-f]{10}$/.test(linkCode)) {
+    const { data } = await db.rpc('own_question', { p_id: linkCode, p_name: recipientName });
+    if (data?.[0]) question = { ...data[0], face: 'Gold', own: true };
+    return;
+  }
   const id = getQuestionId();
   if (id === null) return;
   const { data } = await db.from('daily_questions').select('id, text, face, answers').eq('id', id).maybeSingle();
-  if (data?.text) question = data;
+  if (data?.text) question = { ...data, face: data.id >= 1000 && data.id < 2000 ? 'Gold' : data.face };
 }
 
 function showCard() {
@@ -288,11 +297,30 @@ function showCard() {
   $('ask-who').textContent = question ? `${recipientName} asks` : recipientName;
   $('ask-text').textContent = card.text;
   $('ask-card').classList.toggle('long', card.text.length > 24); // small face in the corner, full width for the words
+  $('ask-report').style.display = question?.own ? '' : 'none';
   if (!question) return;
   $('type-label').textContent = 'Write your answer';
   $('type-text').placeholder = 'Type your answer…';
   $('pick-head').style.display = question.answers?.length ? '' : 'none';
   $('cta-title').textContent = 'Ask your friends this too';
+}
+
+// Tells Chitzy, and takes the question off this page.
+async function reportQuestion() {
+  const id = question?.id;
+  $('ask-report').disabled = true;
+  let ok = false;
+  try {
+    ok = (await (await fetch(`${EDGE_BASE}/ask-own`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'report', id }) })).json()).ok;
+  } catch {}
+  $('ask-report').disabled = false;
+  if (!ok) { $('ask-report').textContent = "Couldn't report it. Tap to try again."; return; }
+  question = null; selectedTemplate = null;
+  $('ask-text').textContent = 'Thanks. We took this question off your page.';
+  $('ask-card').classList.add('long');
+  $('ask-report').style.display = 'none';
+  $('tpl-list').innerHTML = ''; $('pick-head').style.display = 'none'; $('type-box')?.classList.remove('on');
+  document.querySelectorAll('#send-btn, #app-cta').forEach(e => { e.style.display = 'none'; });
 }
 
 function getDropId() {
