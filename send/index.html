@@ -290,7 +290,7 @@ async function loadQuestion() {
 function showCard() {
   // No answers to tap and no typing: the question could not be answered, so show the everyday page
   if (question && !question.answers?.length && !canType()) question = null;
-  const card = question || { text: 'Tell me what you really think of me', face: 'Other' }; // same line as My Link in the app
+  const card = question || { text: 'Send me a secret', face: 'Other' }; // same line as My Link in the app
   const face = ASK_COLORS[card.face] ? card.face : 'Other';
   $('ask-card').style.background = ASK_COLORS[face];
   $('ask-face').src = $('success-face').src = `/send/ask/${face.toLowerCase()}.png`;
