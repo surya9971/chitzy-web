@@ -95,7 +95,9 @@
     .send-btn:not(:disabled):active{transform:translateY(5px);box-shadow:0 1px 0 var(--yellowDark);}
     .send-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;}
     .disclaimer{text-align:center;font-size:13px;color:var(--soft);margin-top:18px;}
-    .send-error{display:none;color:#ffc2cf;font-size:15px;text-align:center;margin-top:10px;}
+    .send-error{display:none;background:#ffd9e1;color:#8a1030;font-size:17px;font-weight:600;line-height:1.4;text-align:center;border-radius:20px;padding:16px 18px;margin-top:18px;}
+    .send-error.on{display:block;animation:nudge .4s;}
+    @keyframes nudge{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 
     /* Success */
     .success-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:75vh;text-align:center;padding:10px 0;}
@@ -118,7 +120,7 @@
     .footer{text-align:center;margin-top:34px;display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;}
     .footer a{font-size:14px;color:var(--soft);text-decoration:none;padding:8px 0;}
 
-    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}.state.on,.success-face{animation:none;}}
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}.state.on,.success-face,.send-error.on{animation:none;}}
   </style>
 </head>
 <body>
@@ -183,9 +185,9 @@
        (1x00000000000000000000AA is Cloudflare's "always passes" TEST key — no real protection until you swap it.) -->
   <div class="cf-turnstile" data-sitekey="0x4AAAAAADooc19gyyAz2Vzx" data-theme="dark" style="margin-top:18px;display:flex;justify-content:center;"></div>
 
+  <p id="send-error" class="send-error" role="alert"></p>
   <button class="send-btn" id="send-btn" disabled>Send Anonymously →</button>
   <p class="disclaimer">🔒 The recipient will never know it was you</p>
-  <p id="send-error" class="send-error" role="alert"></p>
 
   <div class="bottom-cta">
     <div class="bottom-cta-title" id="cta-title">Want to receive anonymous messages too?</div>
@@ -200,6 +202,23 @@
     <a href="/privacy">Privacy</a>
     <a href="/help">Help</a>
     <a href="/terms">Terms</a>
+  </div>
+</div>
+
+<!-- This browser or connection was blocked by the receiver -->
+<div id="s-blocked" class="state wrap">
+  <div class="success-wrap">
+    <img class="success-face" src="/send/ask/sleep.png" alt="" width="150" height="150" />
+    <h2 class="success-title">You can't send here</h2>
+    <p class="success-sub"><span class="success-name" id="blocked-name"></span> isn't accepting messages from you.</p>
+    <div class="bottom-cta" style="margin-top:14px">
+      <div class="bottom-cta-title">Get your own link</div>
+      <div class="bottom-cta-sub">Share it with your friends and see what they send you.</div>
+      <div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
+        <a href="https://play.google.com/store/apps/details?id=com.chitzy.app" class="bottom-cta-btn">Get it on Google Play</a>
+        <a href="https://apps.apple.com/app/id6762053910" class="bottom-cta-btn">Download on App Store</a>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -257,13 +276,14 @@ const browserId = (() => {
     return v;
   } catch { return fresh(); }
 })();
+let blockedHere = false; // the receiver blocked this browser or connection
 let typingOn = false; // this person accepts typed messages
 let typedLeft = 2;    // how many this browser can still type to them today (the server decides)
 const canType = () => typingOn && typedLeft > 0;
 const typed = () => canType() ? $('type-text').value.trim() : '';
 
 const $ = id => document.getElementById(id);
-const states = ['s-loading','s-error','s-send','s-reported','s-success'];
+const states = ['s-loading','s-error','s-send','s-blocked','s-reported','s-success'];
 function show(id) { states.forEach(s => $(s).classList.toggle('on', s === id)); }
 function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
@@ -334,7 +354,7 @@ async function reportQuestion() {
   try { localStorage.setItem('chitzy_reported', JSON.stringify([id, ...reportedHere()].slice(0, 50))); } catch {}
   $('instead-btn').onclick = () => location.assign(`/send/?to=${encodeURIComponent(recipientName)}`);
   show('s-reported');
-  scrollTo(0, 0);
+  scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function getDropId() {
@@ -360,6 +380,7 @@ async function init() {
   // Drop context intentionally not shown on web — in-app only feature.
 
   await Promise.all([loadQuestion().catch(() => {}), loadTyping()]);
+  if (blockedHere) { showBlocked(); return; }
   showCard();
   showTyping();
   if (question) listAnswers(); else await loadTemplates();
@@ -374,6 +395,7 @@ async function loadTyping() {
       body: JSON.stringify({ action: 'info', recipientId, browserId }), signal: AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined,
     });
     const info = r.ok ? await r.json() : {};
+    blockedHere = info.blocked === true;
     typingOn = info.typing === true;
     if (Number.isInteger(info.left)) typedLeft = info.left;
   } catch { typingOn = false; }
@@ -397,7 +419,7 @@ function showTyping() {
 $('type-text').addEventListener('input', () => {
   $('type-count').textContent = `${$('type-text').value.length}/200`;
   if (typed()) clearPick();
-  $('send-error').style.display = 'none';
+  hideSendError();
   $('send-btn').disabled = !typed() && !selectedTemplate;
 });
 
@@ -445,7 +467,7 @@ function addCard(text, pick) {
     clearTyped();
     selectedTemplate = pick;
     $('send-btn').disabled = false;
-    $('send-error').style.display = 'none';
+    hideSendError();
     setTimeout(() => $('send-btn').scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
   };
   card.addEventListener('click', choose);
@@ -464,6 +486,7 @@ $('send-btn').addEventListener('click', async () => {
     return;
   }
 
+  hideSendError();
   $('send-btn').disabled    = true;
   $('send-btn').textContent = text ? 'Checking…' : 'Sending...';
   $('type-text').disabled = true;
@@ -484,6 +507,7 @@ $('send-btn').addEventListener('click', async () => {
     });
     const data = await resp.json();
     if (Number.isInteger(data.left)) { typedLeft = data.left; showTyping(); }
+    if (data.reason === 'blocked') { showBlocked(); return; }
     if (!resp.ok) throw new Error(data.error || 'Send failed');
     clearTyped();
     show('s-success');
@@ -515,7 +539,17 @@ const showErr = (title, sub) => {
 function showSendError(msg) {
   const el = $('send-error');
   el.textContent = msg;
-  el.style.display = 'block';
+  el.classList.remove('on');
+  void el.offsetWidth; // starts the shake again when the same message comes twice
+  el.classList.add('on');
+  el.scrollIntoView({ block: 'center', behavior: 'instant' }); // at once: a smooth scroll can be skipped
+}
+function hideSendError() { $('send-error').classList.remove('on'); }
+
+function showBlocked() {
+  $('blocked-name').textContent = recipientName;
+  show('s-blocked');
+  scrollTo({ top: 0, behavior: 'instant' });
 }
 
 // Platform-aware app links — never send iPhone users to Google Play.
