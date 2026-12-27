@@ -203,6 +203,16 @@
   </div>
 </div>
 
+<!-- After reporting someone's own question -->
+<div id="s-reported" class="state wrap">
+  <div class="success-wrap">
+    <img class="success-face" src="/send/ask/sleep.png" alt="" width="150" height="150" />
+    <h2 class="success-title">Thanks, it's gone</h2>
+    <p class="success-sub">You won't see that question again. We'll check it too.</p>
+    <button class="another-btn" id="instead-btn">Send a secret instead</button>
+  </div>
+</div>
+
 <!-- Success -->
 <div id="s-success" class="state wrap">
   <div class="success-wrap">
@@ -253,7 +263,7 @@ const canType = () => typingOn && typedLeft > 0;
 const typed = () => canType() ? $('type-text').value.trim() : '';
 
 const $ = id => document.getElementById(id);
-const states = ['s-loading','s-error','s-send','s-success'];
+const states = ['s-loading','s-error','s-send','s-reported','s-success'];
 function show(id) { states.forEach(s => $(s).classList.toggle('on', s === id)); }
 function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
@@ -273,10 +283,16 @@ function getQuestionId() {
 
 const ASK_COLORS = { Crush:'#c22f60', Funny:'#946200', Compliment:'#2f7a12', Friendship:'#1668a0', Motivation:'#b0470b', Appreciation:'#6a41c4', Other:'#0b716b', Gold:'#8a6100' };
 
+// Questions reported in this browser, so a refresh doesn't bring them back.
+function reportedHere() {
+  try { const v = JSON.parse(localStorage.getItem('chitzy_reported')); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+
 // Any problem here leaves the everyday page.
 async function loadQuestion() {
   // Their own question (Pro): only opens together with its owner's name
   if (/^a[0-9a-f]{10}$/.test(linkCode)) {
+    if (reportedHere().includes(linkCode)) return; // reported in this browser: stays away
     const { data } = await db.rpc('own_question', { p_id: linkCode, p_name: recipientName });
     if (data?.[0]) question = { ...data[0], face: 'Gold', own: true };
     return;
@@ -315,12 +331,10 @@ async function reportQuestion() {
   } catch {}
   $('ask-report').disabled = false;
   if (!ok) { $('ask-report').textContent = "Couldn't report it. Tap to try again."; return; }
-  question = null; selectedTemplate = null;
-  $('ask-text').textContent = 'Thanks. We took this question off your page.';
-  $('ask-card').classList.add('long');
-  $('ask-report').style.display = 'none';
-  $('tpl-list').innerHTML = ''; $('pick-head').style.display = 'none'; $('type-box')?.classList.remove('on');
-  document.querySelectorAll('#send-btn, #app-cta').forEach(e => { e.style.display = 'none'; });
+  try { localStorage.setItem('chitzy_reported', JSON.stringify([id, ...reportedHere()].slice(0, 50))); } catch {}
+  $('instead-btn').onclick = () => location.assign(`/send/?to=${encodeURIComponent(recipientName)}`);
+  show('s-reported');
+  scrollTo(0, 0);
 }
 
 function getDropId() {

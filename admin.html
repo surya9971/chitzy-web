@@ -296,6 +296,7 @@
     <button class="filter-btn" onclick="setFilter('blocked',this)">Blocked</button>
     <button class="filter-btn" onclick="setFilter('actioned',this)">Actioned</button>
     <button class="filter-btn" id="perm-blocks-btn" onclick="showPermBlocks(this)" style="border-color:rgba(248,113,113,0.4);color:#F87171">⛔ Perm Blocks</button>
+    <button class="filter-btn" id="questions-btn" onclick="showQuestions(this)">🚩 Questions</button>
     <button class="filter-btn" onclick="showPayments(this)">💳 Payments</button>
     <input class="search-input" type="text" id="reports-search" placeholder="Search name / phone / message…" oninput="applySearch(this.value)" />
   </div>
@@ -304,6 +305,7 @@
     <div id="loading-msg">Loading reports…</div>
     <div id="groups-container"></div>
     <div id="perm-blocks-container" style="display:none"></div>
+    <div id="questions-container" style="display:none"></div>
     <div id="empty-state" class="empty-state" style="display:none">
       <h3>No reports found</h3>
       <p>Nothing matches your current filter.</p>
@@ -434,6 +436,7 @@ async function login() {
   document.getElementById('main-screen').style.display = 'block';
   resetSessionTimer();
   processReports(res.reports || []);
+  loadQuestionCount();
 }
 
 function logout() {
@@ -478,6 +481,8 @@ async function callAdmin(body, pass, totp) {
 
 // ── LOAD ──────────────────────────────────────────────────────────────────────
 async function loadReports() {
+  const questionsBtn = document.getElementById('questions-btn');
+  if (questionsBtn.classList.contains('active')) return showQuestions(questionsBtn);
   document.getElementById('loading-msg').style.display = 'block';
   document.getElementById('groups-container').innerHTML = '';
   document.getElementById('empty-state').style.display = 'none';
@@ -485,6 +490,7 @@ async function loadReports() {
   if (res.__session_expired) return;
   if (res.error) { showToast('Error: ' + res.error, true); return; }
   processReports(res.reports || []);
+  loadQuestionCount();
 }
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
@@ -545,6 +551,7 @@ function processReports(reports) {
 }
 
 function setFilter(f, btn) {
+  document.getElementById('questions-container').style.display = 'none';
   document.getElementById('perm-blocks-container').style.display = 'none';
   document.getElementById('payments-section').style.display = 'none';
   document.getElementById('groups-container').style.display = '';
@@ -558,6 +565,7 @@ function setFilter(f, btn) {
 
 // ── PERMANENT BLOCKS VIEW ────────────────────────────────────────────────────
 async function showPermBlocks(btn) {
+  document.getElementById('questions-container').style.display = 'none';
   document.getElementById('payments-section').style.display = 'none';
   inPaymentsView = false;
   document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -606,6 +614,65 @@ async function unblockDevice(deviceId) {
   if (res.error) { showToast('Error: ' + res.error, true); return; }
   showToast('Device unblocked');
   showPermBlocks(document.getElementById('perm-blocks-btn'));
+}
+
+// ── REPORTED QUESTIONS (people's own questions, reported by visitors) ────────
+function countQuestions(list) {
+  const waiting = list.filter(q => !q.review).length;
+  document.getElementById('questions-btn').textContent = '🚩 Questions' + (waiting ? ` (${waiting})` : '');
+}
+
+async function loadQuestionCount() {
+  const res = await callAdmin({ action: 'get_reported_questions' });
+  if (res.questions) countQuestions(res.questions);
+}
+
+async function showQuestions(btn) {
+  inPaymentsView = false;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  for (const id of ['payments-section', 'groups-container', 'perm-blocks-container', 'empty-state', 'loading-msg', 'reports-search']) document.getElementById(id).style.display = 'none';
+  const box = document.getElementById('questions-container');
+  box.style.display = '';
+  box.innerHTML = '<div style="color:#94A3B8;padding:20px">Loading reported questions…</div>';
+  const res = await callAdmin({ action: 'get_reported_questions' });
+  if (res.__session_expired) return;
+  if (res.error) { box.innerHTML = `<div style="color:#F87171;padding:20px">Error: ${escHtml(res.error)}</div>`; return; }
+  countQuestions(res.questions);
+  box.innerHTML = res.questions.length ? res.questions.map(questionHtml).join('') : '<div style="color:#94A3B8;padding:40px;text-align:center">No reported questions.</div>';
+}
+
+function questionHtml(q) {
+  const when = new Date(q.last_report).toLocaleDateString('en-IN', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+  const state = q.review === 'kept' ? ['#34D399', 'You kept it. Reports can\'t hide it now.']
+    : q.review === 'hidden' ? ['#F87171', 'You hid it for everyone.']
+    : q.hidden ? ['#FB923C', 'Hidden by reports. Waiting for you.'] : ['#FBBF24', 'Still visible. Waiting for you.'];
+  const others = q.writer_hidden - (q.hidden ? 1 : 0);
+  return `
+    <div class="group-row" style="border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:16px;margin-bottom:12px">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap">
+        <div style="flex:1;min-width:220px">
+          <div style="font-weight:700;font-size:17px;color:#F1F5F9;overflow-wrap:anywhere">${escHtml(q.text)}</div>
+          <div style="font-size:13px;color:#94A3B8;margin-top:6px">By @${escHtml(q.writer || 'deleted account')} · ${Number(q.reports)} report${Number(q.reports) === 1 ? '' : 's'} · last ${when}</div>
+          ${others > 0 ? `<div style="font-size:13px;color:#FB923C;margin-top:4px">${others} other question${others === 1 ? '' : 's'} by this person hidden</div>` : ''}
+          <div style="font-size:13px;color:${state[0]};margin-top:4px">${state[1]}</div>
+          <div style="font-size:13px;color:#94A3B8;margin-top:8px">Answers: ${(q.answers || []).map(escHtml).join(' · ')}</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          ${q.review === 'kept' ? '' : `<button class="btn-action nothing" onclick="reviewQuestion('${escHtml(q.id)}',true,this)">✓ Keep</button>`}
+          ${q.review === 'hidden' ? '' : `<button class="btn-action danger" onclick="reviewQuestion('${escHtml(q.id)}',false,this)">Hide</button>`}
+        </div>
+      </div>
+    </div>`;
+}
+
+async function reviewQuestion(id, keep, btn) {
+  btn.disabled = true;
+  const res = await callAdmin({ action: 'review_question', question_id: id, keep });
+  if (res.__session_expired) return;
+  if (res.error) { btn.disabled = false; showToast('Error: ' + res.error, true); return; }
+  showToast(keep ? 'Kept. Reports can\'t hide it now' : 'Hidden for everyone');
+  showQuestions(document.getElementById('questions-btn'));
 }
 
 function applySearch(q) {
@@ -890,6 +957,7 @@ let inPaymentsView = false;
 let paySearchTimer;
 
 function showPayments(btn) {
+  document.getElementById('questions-container').style.display = 'none';
   inPaymentsView = true;
   document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
