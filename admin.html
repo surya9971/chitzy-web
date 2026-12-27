@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <!-- Names and messages on this page come from strangers: even if one got through as code, it may only talk to our own server -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://hupqcccvzkgetxrausda.supabase.co; base-uri 'none'; form-action 'none'" />
   <title>Chitzy Admin — Moderation</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -355,8 +358,6 @@
 
 <script>
 const EDGE = 'https://hupqcccvzkgetxrausda.supabase.co/functions/v1/admin-action';
-let adminPassword = '';
-let adminTOTP = '';
 let allReports   = [];   // flat list from server
 let userGroups   = [];   // grouped by reported_user_id
 let currentFilter = 'pending';
@@ -370,7 +371,7 @@ let sessionTimer = null;
 
 function resetSessionTimer() {
   clearTimeout(sessionTimer);
-  if (!adminPassword) return;
+  if (!sessionToken) return;
   sessionTimer = setTimeout(() => {
     logout();
     document.getElementById('login-error').textContent = 'Session expired after 15 minutes. Please sign in again.';
@@ -379,30 +380,21 @@ function resetSessionTimer() {
 
 // Reset timer on any user interaction
 ['click', 'keydown', 'mousemove'].forEach(evt =>
-  document.addEventListener(evt, () => { if (adminPassword) resetSessionTimer(); }, { passive: true })
+  document.addEventListener(evt, () => { if (sessionToken) resetSessionTimer(); }, { passive: true })
 );
 
-// ── SESSION PERSISTENCE (survives page refresh, clears on tab close) ──────────
+// ── SESSION (survives a refresh, ends with the tab) ───────────────────────────
+// Only the 15 minute token is kept, never the password, and other chitzy.in tabs can't read it.
+localStorage.removeItem('chitzy_admin'); // older versions kept the password here
 function saveSession() {
-  localStorage.setItem('chitzy_admin', JSON.stringify({
-    password: adminPassword,
-    token:    sessionToken,
-    savedAt:  Date.now(),
-  }));
+  sessionStorage.setItem('chitzy_admin', JSON.stringify({ token: sessionToken, savedAt: Date.now() }));
 }
 
 function restoreSession() {
   try {
-    const raw = localStorage.getItem('chitzy_admin');
-    if (!raw) return false;
-    const { password, token, savedAt } = JSON.parse(raw);
-    if (!password || !token) return false;
-    if (Date.now() - savedAt > SESSION_TIMEOUT) {
-      localStorage.removeItem('chitzy_admin');
-      return false;
-    }
-    adminPassword = password;
-    sessionToken  = token;
+    const { token, savedAt } = JSON.parse(sessionStorage.getItem('chitzy_admin')) || {};
+    if (!token || Date.now() - savedAt > SESSION_TIMEOUT) { sessionStorage.removeItem('chitzy_admin'); return false; }
+    sessionToken = token;
     return true;
   } catch { return false; }
 }
@@ -422,16 +414,11 @@ async function login() {
     return;
   }
   if (res.error) {
-    const msg = res.error === 'Unauthorized'         ? 'Wrong password.' :
-                res.error === 'Invalid 2FA code'     ? 'Wrong 2FA code.' :
-                res.error === '2FA code required'    ? '2FA code required.' : res.error;
-    document.getElementById('login-error').textContent = msg;
+    document.getElementById('login-error').textContent = res.error;
     return;
   }
-  adminPassword = pass;
-  adminTOTP = totp;
-  sessionToken = res.session_token || '';
-  saveSession();
+  document.getElementById('admin-pass').value = '';
+  document.getElementById('admin-totp').value = '';
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('main-screen').style.display = 'block';
   resetSessionTimer();
@@ -441,10 +428,8 @@ async function login() {
 
 function logout() {
   clearTimeout(sessionTimer);
-  adminPassword = '';
-  adminTOTP = '';
   sessionToken = '';
-  localStorage.removeItem('chitzy_admin');
+  sessionStorage.removeItem('chitzy_admin');
   document.getElementById('login-screen').style.display = 'flex';
   document.getElementById('main-screen').style.display = 'none';
   document.getElementById('admin-pass').value = '';
@@ -455,20 +440,14 @@ function logout() {
 async function callAdmin(body, pass, totp) {
   try {
     const headers = { 'Content-Type': 'application/json' };
-    if (pass || adminPassword) headers['x-admin-password'] = pass || adminPassword;
-    // Use session token for all calls after login — falls back to TOTP only on initial login
-    if (sessionToken && !pass) {
-      headers['x-admin-session'] = sessionToken;
-    } else {
-      const totpCode = totp || adminTOTP;
-      if (totpCode) headers['x-admin-totp'] = totpCode;
-    }
+    if (pass) { headers['x-admin-password'] = pass; headers['x-admin-totp'] = totp || ''; } // only when signing in
+    else headers['x-admin-session'] = sessionToken;
     const res  = await fetch(EDGE, { method: 'POST', headers, body: JSON.stringify(body) });
     const data = await res.json();
     // Update session token if server refreshed it
     if (data.session_token) { sessionToken = data.session_token; saveSession(); }
     // Session expired — force logout so admin re-authenticates cleanly
-    if (data.error === 'Invalid 2FA code' || data.error === 'Unauthorized' || data.error === '2FA code required') {
+    if (data.error === 'Unauthorized') {
       logout();
       document.getElementById('login-error').textContent = 'Session expired. Please sign in again.';
       return { __session_expired: true };
@@ -578,7 +557,7 @@ async function showPermBlocks(btn) {
 
   const res = await callAdmin({ action: 'get_permanent_blocks' });
   if (res.__session_expired) return;
-  if (res.error) { container.innerHTML = `<div style="color:#F87171;padding:20px">Error: ${res.error}</div>`; return; }
+  if (res.error) { container.innerHTML = `<div style="color:#F87171;padding:20px">Error: ${escHtml(res.error)}</div>`; return; }
 
   const blocks = (res.blocks || []).filter(b => b.type === 'device_id');
   if (!blocks.length) {
@@ -601,7 +580,7 @@ async function showPermBlocks(btn) {
             ${dh ? `<div style="font-size:11px;color:#FB923C;margin-top:4px">📱 ${dh.total_reports} reports · ${dh.actioned_reports} blocked</div>` : ''}
             <div style="font-size:11px;color:#94A3B8;margin-top:3px">Accounts: ${escHtml(usernames)}</div>
           </div>
-          <button class="btn-action nothing" style="font-size:11px;white-space:nowrap" onclick="unblockDevice('${safeDevice}')">↩ Unblock Device</button>
+          <button class="btn-action nothing" style="font-size:11px;white-space:nowrap" data-device="${safeDevice}" onclick="unblockDevice(this.dataset.device)">↩ Unblock Device</button>
         </div>
       </div>`;
   }).join('');
@@ -788,7 +767,7 @@ function groupHtml(g) {
           <button class="btn-action" onclick="doAction('block_3d','${rId}','${uid}','${safeNote}')">3d</button>
           <button class="btn-action" onclick="doAction('block_7d','${rId}','${uid}','${safeNote}')">7d</button>
           <button class="btn-action danger" onclick="doAction('block_30d','${rId}','${uid}','${safeNote}')">30d</button>
-          <button class="btn-action perm" onclick="confirmPerm('${rId}','${uid}','${safeNote}','${safeName}')">⛔</button>
+          <button class="btn-action perm" data-name="${safeName}" onclick="confirmPerm('${rId}','${uid}','${safeNote}',this.dataset.name)">⛔</button>
         </div>
         ${isBlocked ? `<button class="btn-action nothing" style="font-size:10px" onclick="doAction('unblock','${rId}','${uid}','${safeNote}')">↩ Unblock</button>` : ''}
       </div>
@@ -827,7 +806,7 @@ function deletedGroupHtml(g) {
       </div>
       <div class="user-actions" onclick="event.stopPropagation()">
         ${deviceIds.length
-          ? deviceIds.map(did => `<button class="btn-action perm" style="font-size:10px;margin-bottom:3px" onclick="blockDevice('${escHtml(did)}')">⛔ Block Device …${escHtml(did.slice(-6))}</button>`).join('')
+          ? deviceIds.map(did => `<button class="btn-action perm" style="font-size:10px;margin-bottom:3px" data-device="${escHtml(did)}" onclick="blockDevice(this.dataset.device)">⛔ Block Device …${escHtml(did.slice(-6))}</button>`).join('')
           : '<span style="color:#475569;font-size:11px">Cannot block — no device ID stored</span>'}
         <div style="color:#475569;font-size:10px;margin-top:4px">Add reported_device_id to reports table to enable device blocking</div>
       </div>
@@ -842,7 +821,7 @@ async function blockDevice(deviceId) {
   if (!confirm(`Block device …${deviceId.slice(-6)} permanently?\n\nThis user deleted their account but this device will be blocked from re-registering.`)) return;
   // Insert directly into blocked_identifiers via a known user_id is not available —
   // so we use a custom action. For now show instructions.
-  showToast('Run in Supabase SQL: INSERT INTO blocked_identifiers (type, value, reason) VALUES (\'device_id\', \'' + deviceId + '\', \'Admin block — deleted account\') ON CONFLICT (type,value) DO NOTHING;', true);
+  showToast('Run in Supabase SQL: INSERT INTO blocked_identifiers (type, value, reason) VALUES (\'device_id\', \'' + deviceId.replace(/'/g, "''") + '\', \'Admin block — deleted account\') ON CONFLICT (type,value) DO NOTHING;', true);
 }
 
 function reportItemHtml(r) {
@@ -856,7 +835,7 @@ function reportItemHtml(r) {
   <div class="report-item">
     <div class="report-msg">${msg}</div>
     <div class="report-date">${date}</div>
-    <div><span class="status-badge ${r.status}">${r.status}</span></div>
+    <div><span class="status-badge ${escHtml(r.status)}">${escHtml(r.status)}</span></div>
   </div>`;
 }
 
@@ -920,8 +899,10 @@ function actionLabel(a) {
 }
 
 // ── UTILS ─────────────────────────────────────────────────────────────────────
+// ⚠️ Safe in text and in "attributes", NOT inside the code of an onclick: the browser turns &#39; back into ' before
+// it runs. Give names and device codes to a button with data-..., and read this.dataset there.
 function escHtml(s) {
-  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
 let toastTimer;
@@ -943,7 +924,7 @@ if (restoreSession()) {
 
 // Auto-refresh when tab regains focus
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && adminPassword) {
+  if (!document.hidden && sessionToken) {
     if (inPaymentsView) loadPayments(payPage);
     else loadReports();
   }
@@ -1040,8 +1021,8 @@ function renderPayments(logs, total) {
     const safeName = escHtml(l.chitzy_name || l.user_id || '');
 
     const grantBtns = (isFailed || isStale) && l.user_id
-      ? `<button class="btn-grant" onclick="grantPro('${safeUid}','monthly','${safeName}',this)">+1 Month</button>
-         <button class="btn-grant" onclick="grantPro('${safeUid}','yearly','${safeName}',this)">+1 Year</button>`
+      ? `<button class="btn-grant" data-name="${safeName}" onclick="grantPro('${safeUid}','monthly',this.dataset.name,this)">+1 Month</button>
+         <button class="btn-grant" data-name="${safeName}" onclick="grantPro('${safeUid}','yearly',this.dataset.name,this)">+1 Year</button>`
       : isOk ? '<span style="color:#34D399;font-size:11px">Active ✓</span>' : '—';
 
     const storedName  = escHtml(l.chitzy_name || '');
