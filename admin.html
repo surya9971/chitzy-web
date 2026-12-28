@@ -243,6 +243,7 @@
     .pay-badge-success { background:rgba(52,211,153,0.15); color:#34D399; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; white-space:nowrap; }
     .pay-badge-failed  { background:rgba(248,113,113,0.15); color:#F87171;  padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; white-space:nowrap; }
     .pay-badge-stale   { background:rgba(249,115,22,0.15);  color:#FB923C;  padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; white-space:nowrap; }
+    .pay-badge-moved   { background:rgba(165,180,252,0.15);  color:#A5B4FC;  padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; white-space:nowrap; }
     .btn-grant { padding:4px 10px; border-radius:6px; border:1px solid rgba(13,148,136,0.3); background:transparent; color:#5EEAD4; font-size:11px; cursor:pointer; margin-right:4px; white-space:nowrap; }
     .btn-grant:hover { background:rgba(13,148,136,0.15); border-color:#0D9488; }
     .btn-grant:disabled { opacity:0.4; cursor:default; }
@@ -322,6 +323,7 @@
       <p>Every time a user tried to buy Pro is logged here, whether it succeeded or not. Use <strong style="color:#F1F5F9">Grant Pro</strong> on any Failed or Stale row if a user was charged but didn't receive access. Click any row to see their contact details.</p>
       <div class="pay-legend">
         <div class="pay-legend-item"><span class="pay-badge-success">Success ✓</span> Pro is active on this account</div>
+        <div class="pay-legend-item"><span class="pay-badge-moved">Moved away</span> The same payment was restored on another account, so Pro went there</div>
         <div class="pay-legend-item"><span class="pay-badge-stale">Stale ⚠</span> Payment went through but subscription has since expired — grant Pro if they renewed</div>
         <div class="pay-legend-item"><span class="pay-badge-failed">Failed</span> Apple / Google rejected the payment — grant Pro manually if they were actually charged</div>
       </div>
@@ -979,6 +981,12 @@ async function loadPayments(page) {
   renderPayments(res.logs || [], res.total || 0);
 }
 
+// Pro that moved between accounts with "Restore": where it came from, and where it went
+function moveNote(l) {
+  const line = t => `<div style="color:#A5B4FC;font-size:11px">${t}</div>`;
+  return (l.moved_from ? line('← Pro came from ' + escHtml(l.moved_from)) : '') + (l.moved_to ? line('→ Pro went to ' + escHtml(l.moved_to)) : '');
+}
+
 function renderPayments(logs, total) {
   if (!logs.length) { document.getElementById('pay-empty').style.display = 'block'; return; }
 
@@ -988,9 +996,10 @@ function renderPayments(logs, total) {
     const isSuccess = l.status === 'success' || l.status == null;
     const isStale   = isSuccess && (isExpired || (!l.expires_at && l.provider === 'legacy'));
     const isFailed  = l.status === 'failed';
-    const isOk      = isSuccess && !isStale;
+    const isOk      = isSuccess && !isStale && !l.moved_to;
 
     const badge = isFailed ? '<span class="pay-badge-failed">Failed</span>'
+                : l.moved_to ? '<span class="pay-badge-moved">Moved away</span>'
                 : isStale  ? '<span class="pay-badge-stale">Stale ⚠</span>'
                 :            '<span class="pay-badge-success">Success ✓</span>';
 
@@ -1004,7 +1013,7 @@ function renderPayments(logs, total) {
 
     const errNote = isFailed && l.error_message
       ? `<span style="color:#F87171;font-size:11px" title="${escHtml(l.error_message)}">${escHtml(l.error_message.slice(0,60))}${l.error_message.length > 60 ? '…' : ''}</span>`
-      : isStale ? '<span style="color:#FB923C;font-size:11px">Old JWS — stale sandbox tx</span>' : '—';
+      : moveNote(l) || (isStale ? '<span style="color:#FB923C;font-size:11px">Old JWS — stale sandbox tx</span>' : '—');
 
     const expiresColor = (isStale || isFailed) ? '#F87171' : '#34D399';
     const expires = l.expires_at
@@ -1020,7 +1029,7 @@ function renderPayments(logs, total) {
     const safeUid  = escHtml(l.user_id || '');
     const safeName = escHtml(l.chitzy_name || l.user_id || '');
 
-    const grantBtns = (isFailed || isStale) && l.user_id
+    const grantBtns = (isFailed || (isStale && !l.moved_to)) && l.user_id
       ? `<button class="btn-grant" data-name="${safeName}" onclick="grantPro('${safeUid}','monthly',this.dataset.name,this)">+1 Month</button>
          <button class="btn-grant" data-name="${safeName}" onclick="grantPro('${safeUid}','yearly',this.dataset.name,this)">+1 Year</button>`
       : isOk ? '<span style="color:#34D399;font-size:11px">Active ✓</span>' : '—';
@@ -1151,6 +1160,7 @@ async function togglePayRow(ev, tr, userId) {
     const isSuccess = l.status === 'success' || l.status == null;
     const isStale   = isSuccess && (isExpired || (!l.expires_at && l.provider === 'legacy'));
     if (l.status === 'failed') return '<span style="color:#F87171">✗ Failed</span>';
+    if (isSuccess && l.moved_to) return '<span style="color:#A5B4FC">Moved away</span>';
     if (isStale)               return '<span style="color:#F97316">⚠ Stale</span>';
     if (isSuccess)             return '<span style="color:#34D399">✓ Active</span>';
     return '<span style="color:#94A3B8">—</span>';
@@ -1174,8 +1184,8 @@ async function togglePayRow(ev, tr, userId) {
           <td style="padding:5px 8px">${userCell}</td>
           <td style="padding:5px 8px">${providerLabel(l.provider)}</td>
           <td style="padding:5px 8px;color:#94A3B8">${escHtml(l.plan_type || '—')}</td>
-          <td style="padding:5px 8px">${statusBadge(l)}</td>
-          <td style="padding:5px 8px;color:#94A3B8">${l.amount ? '₹' + escHtml(String(l.amount)) : '—'}</td>
+          <td style="padding:5px 8px">${statusBadge(l)}${moveNote(l)}</td>
+          <td style="padding:5px 8px;color:#94A3B8">${l.amount ? (l.currency && l.currency !== 'INR' ? escHtml(l.currency) + ' ' : '₹') + escHtml(String(l.amount)) : '—'}</td>
           <td style="padding:5px 8px;color:#94A3B8">${escHtml(fd(l.expires_at) || '—')}</td>
           <td style="padding:5px 8px">${orderCell}${txCell(l.transaction_id)}${origTx}</td>
         </tr>`;
