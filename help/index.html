@@ -3,307 +3,68 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Help & Support — Chitzy</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      background: #070C0B;
-      color: #F1F5F9;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      font-size: 16px;
-      line-height: 1.7;
-      padding: 40px 20px 80px;
-    }
-    .container { max-width: 720px; margin: 0 auto; }
-    .logo {
-      font-size: 28px;
-      font-weight: 800;
-      color: #0D9488;
-      margin-bottom: 8px;
-      letter-spacing: -0.5px;
-    }
-    .tagline { color: #94A3B8; font-size: 14px; margin-bottom: 48px; }
-    h1 {
-      font-size: 32px;
-      font-weight: 800;
-      color: #F1F5F9;
-      margin-bottom: 8px;
-    }
-    .subtitle { color: #94A3B8; margin-bottom: 48px; }
-    h2 {
-      font-size: 18px;
-      font-weight: 700;
-      color: #5EEAD4;
-      margin: 36px 0 16px;
-    }
-    p { color: #94A3B8; margin-bottom: 14px; }
-    a { color: #0D9488; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .faq { margin-bottom: 8px; }
-    .faq-q {
-      background: #0F1714;
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 12px;
-      padding: 16px 20px;
-      cursor: pointer;
-      font-weight: 600;
-      color: #F1F5F9;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      user-select: none;
-    }
-    .faq-q:hover { border-color: rgba(13,148,136,0.4); }
-    .faq-q .arrow { color: #475569; font-size: 18px; transition: transform 0.2s; }
-    .faq-q.open .arrow { transform: rotate(90deg); color: #0D9488; }
-    .faq-a {
-      display: none;
-      background: #0F1714;
-      border: 1px solid rgba(255,255,255,0.08);
-      border-top: none;
-      border-radius: 0 0 12px 12px;
-      padding: 16px 20px;
-      color: #94A3B8;
-      font-size: 15px;
-    }
-    .faq-a.open { display: block; }
-    .contact-card {
-      background: #0F1714;
-      border: 1px solid rgba(13,148,136,0.3);
-      border-radius: 16px;
-      padding: 28px;
-      margin-top: 48px;
-      text-align: center;
-    }
-    .contact-card h3 {
-      font-size: 20px;
-      font-weight: 700;
-      margin-bottom: 8px;
-      color: #F1F5F9;
-    }
-    .contact-card p { margin-bottom: 20px; }
-    .btn {
-      display: inline-block;
-      background: #0D9488;
-      color: #fff;
-      padding: 12px 28px;
-      border-radius: 50px;
-      font-weight: 600;
-      font-size: 15px;
-      text-decoration: none;
-      margin: 4px;
-    }
-    .btn:hover { background: #0f7a70; text-decoration: none; }
-    .btn.outline {
-      background: transparent;
-      border: 1px solid rgba(255,255,255,0.15);
-      color: #94A3B8;
-    }
-    .btn.outline:hover { border-color: #0D9488; color: #0D9488; }
-    .divider {
-      border: none;
-      border-top: 1px solid rgba(255,255,255,0.06);
-      margin: 48px 0 32px;
-    }
-    footer {
-      color: #475569;
-      font-size: 13px;
-      text-align: center;
-    }
-  </style>
+  <title>Help &amp; Support — Chitzy</title>
+  <meta name="theme-color" content="#2f1a78" />
+  <link rel="preload" href="/send/ask/LilitaOne-Regular.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="stylesheet" href="/game.css" />
 </head>
 <body>
-  <div class="container">
-
-    <div class="logo">chitzy</div>
-    <div class="tagline">Anonymous messages. Real connections.</div>
-
-    <h1>Help & Support</h1>
-    <p class="subtitle">Find answers to common questions or reach out to us directly.</p>
-
-    <!-- Getting Started -->
-    <h2>Getting Started</h2>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">What is Chitzy? <span class="arrow">›</span></div>
-      <div class="faq-a">Chitzy is an anonymous messaging app where people send you honest, fun, or sweet messages — without revealing who they are. Share your Chitzy link and start receiving messages!</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">How do I share my Chitzy link? <span class="arrow">›</span></div>
-      <div class="faq-a">Go to the Share tab at the bottom of the app. Tap the share button to copy your link or send it directly to friends via WhatsApp, Instagram, or any other app.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">Is my phone number visible to others? <span class="arrow">›</span></div>
-      <div class="faq-a">No. Your phone number is only used for login verification and is never shown to other users, stored on our servers, or shared with anyone. People only see your Chitzy name.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">Can I sign in with Google or Apple? <span class="arrow">›</span></div>
-      <div class="faq-a">Yes! You can sign in with Google or Apple instead of a phone number. Just tap the Google or Apple button on the login screen. Your email is only used to create your account and is never shown to other users.</div>
-    </div>
-
-    <!-- Messages -->
-    <h2>Messages</h2>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">Can I find out who sent me a message? <span class="arrow">›</span></div>
-      <div class="faq-a">Messages are anonymous by design. Tap the 👁 hint button on any revealed message. <strong>Free users</strong> watch a short ad to see the sender's city and state. <strong>Pro users</strong> instantly see the sender's school, college, or workplace — no ad needed. The sender's full identity is never revealed.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">What does the ❤️ button do? <span class="arrow">›</span></div>
-      <div class="faq-a">Tapping ❤️ on a revealed message sends an anonymous reaction to the sender. They'll get notified that their message was loved — but won't know it was you who reacted.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">How many messages can I send per day? <span class="arrow">›</span></div>
-      <div class="faq-a">Free users get <strong>3 free sends per day</strong>. After that, each additional send requires watching a short ad. Your daily count resets at midnight. <strong>Chitzy Pro users have unlimited sends</strong> with no ads or restrictions.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">Can I delete messages? <span class="arrow">›</span></div>
-      <div class="faq-a">Currently messages cannot be individually deleted. If you receive harmful or inappropriate content, please report it to us at support@chitzy.in with a screenshot.</div>
-    </div>
-
-    <!-- Streaks -->
-    <h2>Streaks</h2>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">How do I build a streak? <span class="arrow">›</span></div>
-      <div class="faq-a">Send at least one message <strong>or post a drop</strong> on the Trending tab every day to build your streak. Only 1 streak point per day regardless of how many messages or drops you post. Miss a day and your streak resets — unless you use a freeze.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">What are streak freezes? <span class="arrow">›</span></div>
-      <div class="faq-a">A freeze protects your streak when you miss a day. You earn +1 freeze at every 7-day streak milestone. Free users can hold up to <strong>3 freezes max</strong>; Pro users up to <strong>7 freezes max</strong>. Miss a day with a freeze and it's used automatically — streak continues. Miss a day with 0 freezes and your streak resets.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">What are streak milestones? <span class="arrow">›</span></div>
-      <div class="faq-a">Rewards unlock as you hit streaks: 7 days (+1 freeze), <strong>15 days (7 days of Pro free)</strong>, <strong>60 days (15 days of Pro free)</strong>, each once per account, 100 days (1 month Pro free!), 200 days (2 months Pro free), 300 days (3 months Pro), 500 days (6 months Pro), and 1000 days (Pro forever). The longer your streak, the bigger the reward.</div>
-    </div>
-
-    <!-- Pro Plan -->
-    <h2>Chitzy Pro</h2>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">What does Chitzy Pro include? <span class="arrow">›</span></div>
-      <div class="faq-a">
-        Pro gives you: <strong>unlimited sends</strong> (free gets 3/day then needs an ad), <strong>instant hints with no ads</strong> (free must watch an ad per hint), <strong>school/college/workplace hints</strong> (free only gets city + state), Pro badge on your profile, and up to <strong>7 streak freezes</strong> (free: 3 max). Plans start at ₹40/month or ₹299/year on Android (save 38%), ₹49/month or ₹399/year on iOS.
-      </div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">How do I upgrade to Pro? <span class="arrow">›</span></div>
-      <div class="faq-a">Go to your Profile → tap "Upgrade to Pro". Payment is processed securely via Razorpay. Your Pro status activates instantly after payment.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">How do I cancel my Pro subscription? <span class="arrow">›</span></div>
-      <div class="faq-a">Email us at support@chitzy.in with your registered phone number and we'll cancel your subscription and process any eligible refund within 2 business days.</div>
-    </div>
-
-    <!-- Safety -->
-    <h2>Safety & Moderation</h2>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">How do I report a concern or send feedback? <span class="arrow">›</span></div>
-      <div class="faq-a">In the app, go to <b>Profile → Report a concern</b>. Choose a topic (Child safety, Abuse or harassment, Something is broken, or Other), describe what happened and tap Send. It goes straight to the Chitzy team without leaving the app. Child safety reports are reviewed first.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">Can someone I reported message me again? <span class="arrow">›</span></div>
-      <div class="faq-a">No. Reporting a message blocks that sender for you. They can't find your profile or send you messages again — the block also covers new accounts made on the same phone. For messages sent from the chitzy.in website, reporting blocks the browser they came from, and blocks their internet connection for 24 hours. Web senders pick a pre-written message or, where typed messages are allowed, write one that is checked before it reaches you.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">How does Chitzy protect children? <span class="arrow">›</span></div>
-      <div class="faq-a">Chitzy is for adults (18+) only and has zero tolerance for child sexual abuse and exploitation. Any such content leads to a permanent ban and is reported to the authorities. Read our <a href="/child-safety">Child Safety Standards</a>.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">What kind of messages are not allowed? <span class="arrow">›</span></div>
-      <div class="faq-a">Chitzy does not allow messages that contain hate speech, racism, colorism, body shaming, sexual content, threats, harassment, or slurs in any language. Every custom message is automatically checked before it reaches the recipient.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">How does message moderation work? <span class="arrow">›</span></div>
-      <div class="faq-a">Every custom message goes through two layers of automated checks: a real-time blocklist covering offensive words in 30+ languages, followed by an AI content review (powered by OpenAI) that detects hate, harassment, body shaming, and more. Messages that fail either check are blocked before delivery.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">What happens if I send offensive messages? <span class="arrow">›</span></div>
-      <div class="faq-a">Each blocked message counts as a warning strike. Free users are blocked from sending for 24 hours after 5 strikes; Pro users after 10. Strikes reset at midnight each day. Repeated violations may result in permanent account suspension.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">I was blocked but my message wasn't offensive. What do I do? <span class="arrow">›</span></div>
-      <div class="faq-a">Automated systems can occasionally make mistakes. If you believe you were blocked in error, email us at support@chitzy.in with the message text and we'll review it manually. If it was a false positive, we'll clear your block immediately.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">I was suspended by a report. Can I appeal? <span class="arrow">›</span></div>
-      <div class="faq-a">Yes. If you believe a report against you was unfair, email support@chitzy.in with your Chitzy name and the details. Our moderation team will review the original report and respond within 48 hours. If the suspension was incorrect, it will be lifted immediately.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">How do I report a message? <span class="arrow">›</span></div>
-      <div class="faq-a">Open your Inbox and tap the <b>red flag icon</b> in the top-right corner of the message (it appears once the message is unlocked), then choose "Report &amp; Remove". The message disappears from your inbox immediately, the sender is blocked from messaging you again, and the report goes to our moderation team. You can also email support@chitzy.in with a screenshot if you need further help.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">What happens after I report a message? <span class="arrow">›</span></div>
-      <div class="faq-a">The message is instantly removed from your inbox, and the sender is blocked for you: they can no longer find your profile or send you messages — even if they create a new account on the same phone. Our moderation team reviews every report manually and takes action within 24 hours. Depending on severity, the sender may receive a temporary block (3–30 days) or a permanent account suspension. If multiple users report the same person, our system can automatically block them.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">How do I report harmful content I received? <span class="arrow">›</span></div>
-      <div class="faq-a">Tap the red flag icon in the top-right corner of any message, then "Report &amp; Remove". For urgent or serious cases, you can also email support@chitzy.in with a screenshot. We take all reports seriously and act within 24 hours. In severe cases the sender's account will be suspended.</div>
-    </div>
-
-    <!-- Account -->
-    <h2>Account & Privacy</h2>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">How do I change my Chitzy name? <span class="arrow">›</span></div>
-      <div class="faq-a">Go to Profile → tap your name or the edit button. Note: Chitzy names can only be changed once every 30 days.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">How do I delete my account? <span class="arrow">›</span></div>
-      <div class="faq-a">You can delete your account directly from the app: go to <strong>Profile → scroll down → Delete account</strong>. This permanently removes all your data including messages, streak, and profile — immediately. Alternatively, email support@chitzy.in with subject "Delete my account" and we'll process it within 30 days.</div>
-    </div>
-
-    <div class="faq">
-      <div class="faq-q" onclick="toggle(this)">How do I turn off notifications? <span class="arrow">›</span></div>
-      <div class="faq-a">Go to Profile → Settings. You can individually toggle off notifications for new messages, reactions, and streak reminders.</div>
-    </div>
-
-    <!-- Contact -->
-    <div class="contact-card">
-      <h3>Still need help?</h3>
+<nav class="top"><a class="logo" href="/">chitzy</a><a class="get" href="/#get">Get the app</a></nav>
+<header class="head"><div><h1>Help &amp; Support</h1><p>Find answers to common questions or reach out to us directly.</p></div><img src="/img/other_ok.png" alt="" width="136" height="136" /></header>
+<main class="faqs">
+    <h2><img src="/img/funny_happy.png" alt="" />Getting started</h2>
+    <details><summary>What is Chitzy?</summary><div>Chitzy turns secret messages from friends into a game. You share your link, friends send you a secret, and you squeeze it open. The app does not tell you who sent it.</div></details>
+    <details><summary>How do I share my link?</summary><div>Tap <b>My Link</b> at the bottom of the app. Use the arrows to pick a question, then share it to WhatsApp, Instagram or anywhere else. For an Instagram story, your link is copied, so you can paste it as a link sticker.</div></details>
+    <details><summary>Do my friends need the app?</summary><div>No. They can open your link in a browser and pick a ready-made message or type their own. They can type 2 messages a day to the same person there. In the app they can send more.</div></details>
+    <details><summary>How do I sign in?</summary><div>With Google, Apple or your phone number.</div></details>
+    <details><summary>Can others see my phone number or email?</summary><div>No. We use them only for your account, and other users never see them. People see your Chitzy name.</div></details>
+    <h2><img src="/img/crush_zip.png" alt="" />Secrets</h2>
+    <details><summary>Can I find out who sent a secret?</summary><div>Chitzy does not tell you, but you can play detective. If it came from the app, you can open a <b>hint</b> and ask <b>yes or no questions</b>. The sender can answer, bluff or say nothing.</div></details>
+    <details><summary>What does a hint show?</summary><div>The city and state the sender typed in their profile, if they did. With Pro, you can also see their college or work, if they added it. People can type anything, so it may be a trick. Secrets from the website have no hint.</div></details>
+    <details><summary>What can people see about me when I send a secret?</summary><div>Not your name, Chitzy name, phone number or email. They can see your city as a hint, and Pro users can also see your college or work. If you do not want that, leave those fields empty in <b>Profile &rarr; gear button</b>.</div></details>
+    <details><summary>What does the heart do?</summary><div>It tells the sender that you loved their secret. Your Chitzy name is in that message, but they already know who they wrote to. You still do not see who they are.</div></details>
+    <details><summary>Is there a limit on sending?</summary><div>There is no daily limit in the app. Free users see a short ad now and then, when they send, open secrets or ask for hints. With Pro there are no ads.</div></details>
+    <details><summary>Can I delete a secret?</summary><div>Not one by one. If a secret is harmful, report it: it leaves your inbox at once. Deleting your account deletes your whole inbox.</div></details>
+    <h2><img src="/img/funny_zip.png" alt="" />Cards and games</h2>
+    <details><summary>What is on the Trending tab?</summary><div>Question cards and party games. Swipe left to skip a card and right to share the question or play the game. Free users can watch a short ad to get more cards.</div></details>
+    <details><summary>What is "Beat me or spill"?</summary><div>You play for 30 seconds and send your score to a friend. They get one try to beat it. If they lose or draw, they owe you a secret.</div></details>
+    <details><summary>Can I ask my own question?</summary><div>Yes, with Pro, up to 10 a day. Each question is checked before you can share it. After 5 refused questions in a day, writing is off for 24 hours.</div></details>
+    <h2><img src="/img/motivation_happy.png" alt="" />Streaks</h2>
+    <details><summary>How do I build a streak?</summary><div>Send at least one secret a day in the app. More secrets on the same day do not count twice. Days follow India time.</div></details>
+    <details><summary>What is a streak freeze?</summary><div>It saves your streak when you miss one day, and it is used by itself. You get one for every 7 days of your streak. Free users can hold 3, and Pro users 7.</div></details>
+    <details><summary>What can I win with a streak?</summary><div>You unlock new characters, and Pro for free: <strong>15 days</strong> in a row gives 7 days of Pro, <strong>60 days</strong> gives 15 days, <strong>100 days</strong> gives 1 month, <strong>200 days</strong> gives 2 months, <strong>300 days</strong> gives 3 months, <strong>500 days</strong> gives 6 months, and <strong>1000 days</strong> gives Pro forever. You can earn each one once.</div></details>
+    <h2><img src="/img/gold_happy.png" alt="" />Chitzy Pro</h2>
+    <details><summary>What do I get with Pro?</summary><div>No ads, any game at any time, gold questions, no limit on cards, up to 10 questions of your own a day, college or work hints if the sender added one, and room for 7 streak freezes.</div></details>
+    <details><summary>How do I get Pro, and what does it cost?</summary><div>Open <b>Profile</b> and tap the Pro card. You can pay monthly or yearly through the App Store or Google Play, and you see the price for your country before you pay. You can also earn Pro with a streak.</div></details>
+    <details><summary>How do I cancel?</summary><div><strong>iPhone:</strong> Settings &rarr; your name &rarr; Subscriptions &rarr; Chitzy. <strong>Android:</strong> Google Play &rarr; your picture &rarr; Payments &amp; subscriptions &rarr; Subscriptions &rarr; Chitzy. Do this at least 24 hours before it renews. You keep Pro until the end of the time you paid for. We cannot cancel it for you, and deleting your account or the app does not cancel it.</div></details>
+    <details><summary>How do I get a refund?</summary><div>Apple and Google handle refunds. On iPhone, ask at <a href="https://reportaproblem.apple.com" target="_blank" rel="noopener">reportaproblem.apple.com</a>. On Android, ask in Google Play. If something went wrong on our side, email us.</div></details>
+    <details><summary>I paid, but I do not have Pro</summary><div>Open the Pro page in your Profile and tap <b>Restore purchases</b>. Use the same Apple or Google account you paid with. If that does not help, email us with your Chitzy name.</div></details>
+    <details><summary>Can I use Pro on two accounts?</summary><div>No. One subscription works on one Chitzy account at a time. If you restore it on another account, Pro moves there.</div></details>
+    <h2><img src="/img/other_ok.png" alt="" />Safety</h2>
+    <details><summary>How do I report a secret?</summary><div>Open it, tap the <b>flag</b> at the top and choose <b>Report and remove</b>. It leaves your inbox at once, the sender is blocked for you, and our team looks at it within 24 hours.</div></details>
+    <details><summary>Can someone I reported write to me again?</summary><div>Their account is blocked for you, and so are new accounts on the same phone. If the secret came from the website, that browser is blocked for you, and its internet connection for 24 hours.</div></details>
+    <details><summary>What happens to someone who is reported?</summary><div>Our team looks at every report. It can block the person for 3, 7 or 30 days, or for good. An account reported by 10 different people is blocked automatically.</div></details>
+    <details><summary>What is not allowed?</summary><div>Threats, hate, bullying, body shaming, sexual content, slurs in any language, and sharing or asking for private details.</div></details>
+    <details><summary>How are messages checked?</summary><div>Typed messages go through a word filter and an AI check before they are delivered. If a message is not okay, it is not sent. Ready-made messages are checked by us in advance.</div></details>
+    <details><summary>Why can I not send right now?</summary><div>A refused message counts as a warning. After 5 warnings in a day (10 with Pro), sending is off for 24 hours. The count starts again at midnight, India time.</div></details>
+    <details><summary>My message was fine, but it was refused</summary><div>The check can make mistakes. Try other words, or email <a href="mailto:support@chitzy.in">support@chitzy.in</a> with the text, and a person will look at it.</div></details>
+    <details><summary>I was suspended. Can I appeal?</summary><div>Yes. Email <a href="mailto:support@chitzy.in">support@chitzy.in</a> with your Chitzy name and what happened. We answer within 48 hours, and lift the suspension if it was wrong.</div></details>
+    <details><summary>How do I report something else?</summary><div>Go to <b>Profile &rarr; gear button &rarr; Report a concern</b>. You can choose child safety, abuse, a bug or something else. We look at child safety reports first.</div></details>
+    <details><summary>How does Chitzy protect children?</summary><div>Chitzy is only for adults (18+) and has zero tolerance for child sexual abuse and exploitation. Read our <a href="/child-safety">Child Safety Standards</a>.</div></details>
+    <h2><img src="/img/appreciation_happy.png" alt="" />Your account</h2>
+    <details><summary>Can I change my Chitzy name?</summary><div>Not in the app at the moment. Your link would stop working for everyone who has it.</div></details>
+    <details><summary>How do I change my city, college or work?</summary><div>Go to <b>Profile &rarr; gear button &rarr; Your info</b> and tap <b>Edit</b>. You can also leave them empty.</div></details>
+    <details><summary>How do I turn off notifications?</summary><div>Go to <b>Profile &rarr; gear button</b>. You can turn new secrets, likes and streak reminders on or off.</div></details>
+    <details><summary>How do I delete my account?</summary><div>Go to <b>Profile &rarr; gear button &rarr; Delete account</b>. Your profile, inbox and streak are deleted right away, and we cannot bring them back. Secrets you already sent stay with the people who got them, without a link to you. If you have Pro, cancel it in the store first. If you cannot open the app, email <a href="mailto:support@chitzy.in">support@chitzy.in</a>. Our <a href="/privacy">Privacy Policy</a> lists the few things we keep.</div></details>
+    <section class="contact">
+      <h2 style="display:block;margin:0">Still need help?</h2>
       <p>Our support team typically responds within 24 hours.</p>
-      <a href="mailto:support@chitzy.in" class="btn">✉️ Email Support</a>
-      <a href="https://chitzy.in/privacy" class="btn outline">Privacy Policy</a>
-    </div>
-
-    <hr class="divider" />
-
-    <footer>
-      © 2026 Chitzy. All rights reserved.<br />
-      <a href="https://chitzy.in" style="color:#475569">chitzy.in</a> · <a href="mailto:support@chitzy.in" style="color:#475569">support@chitzy.in</a>
-    </footer>
-
-  </div>
-
-  <script>
-    function toggle(el) {
-      el.classList.toggle('open');
-      const answer = el.nextElementSibling;
-      answer.classList.toggle('open');
-    }
-  </script>
+      <div class="stores"><a class="go" href="mailto:support@chitzy.in">Email Support</a><a class="go w" href="/privacy">Privacy Policy</a></div>
+    </section>
+</main>
+<footer class="foot">
+  <a href="/">Home</a><a href="/help">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/child-safety">Child safety</a><a href="mailto:support@chitzy.in">Contact</a>
+  <p>© 2026 Chitzy. All rights reserved.</p>
+</footer>
 </body>
 </html>
