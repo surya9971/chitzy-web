@@ -8,6 +8,8 @@
     // b<10 hex> = a "Beat me or spill" challenge, which has its own page
     const linkCode = ['m', 'type'].map(k => new URLSearchParams(location.search).get(k) || '').find(v => /^(q\d{1,5}|[ab][0-9a-f]{10})$/.test(v)) || '';
     if (linkCode[0] === 'b') location.replace('/send/beat/' + location.search);
+    // chitzy.in/app arrives here as if "app" were a username: show the home page with the store buttons
+    if (/^(app|download|get)$/i.test(new URLSearchParams(location.search).get('to') || '')) location.replace('/');
   </script>
   <title>Send anonymously — Chitzy</title>
   <meta property="og:title"       content="Send an anonymous message 💬" />
@@ -143,6 +145,7 @@
     <img class="err-face" src="/send/ask/sleep.png" alt="" width="132" height="132" />
     <h2 class="err-title" id="err-title">User not found</h2>
     <p class="err-sub" id="err-sub">This Chitzy link doesn't exist. Check the username and try again.</p>
+    <a href="/" class="bottom-cta-btn" style="margin-top:28px">Get your own Chitzy</a>
   </div>
 </div>
 

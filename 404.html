@@ -35,6 +35,9 @@
     var staticPaths = ['privacy', 'help', 'terms', 'send', 's', 'admin', 'img', 'child-safety', 'favicon.ico', 'og-image.png', '.well-known'];
     var path = window.location.pathname.replace(/^\//, '').replace(/\/$/, '');
 
+    // chitzy.in/app and similar are not usernames: go to the home page with the store buttons
+    if (/^(app|download|get)$/i.test(path)) { window.location.replace('/'); path = ''; }
+
     // Known static path — do nothing (real 404)
     if (!path || staticPaths.indexOf(path.split('/')[0]) !== -1) {
       document.getElementById('lost').hidden = false; document.getElementById('user').hidden = true;

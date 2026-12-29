@@ -10,6 +10,9 @@
           { "/": "/send/*",  "exclude": true },
           { "/": "/s/*",     "exclude": true },
           { "/": "/admin",   "exclude": true },
+          { "/": "/app",     "exclude": true },
+          { "/": "/download", "exclude": true },
+          { "/": "/child-safety", "exclude": true },
           { "/": "/*" }
         ]
       }
